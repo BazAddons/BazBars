@@ -1,36 +1,90 @@
-## Interface: 120100
+## Interface: 16001, 120105
 ## Title: BazBars
+## Notes: Independent action bars with flyouts, keybindings, profiles and Edit Mode. Self-contained.
 ## Author: Baz4k
-## Version: 060
-## Notes: Custom extra action bars - independent of standard action bars
-## X-License: GPL v2
-## X-Website: https://www.curseforge.com/wow/addons/bazbars
-## X-Category: Action Bars
+## Version: 062
+## X-License: GPL-2.0-or-later
+## X-Copyright: Copyright (C) 2026 Baz Studios LLC
+## X-Website: https://github.com/BazAddons/BazBars
 ## X-Curse-Project-ID: 1501110
-## Dependencies: BazCore
-## OptionalDeps: Masque
-## Category: Baz Suite
-## IconTexture: 5213776
-## SavedVariables: BazBarsDB
+## Category: Action Bars
+## SavedVariables: BazBarsStandaloneDB, BazBarsDevDB, BazBarsDB
+## OptionalDeps: Masque, LibSharedMedia-3.0
+## IconTexture: Interface\Icons\Ability_Warrior_BattleShout
 
-Constants.lua
-Core.lua
-Actions\Registry.lua
-Actions\MacroText.lua
-Actions\Spell.lua
-Actions\Toy.lua
-Actions\Mount.lua
-Actions\BattlePet.lua
-Actions\Macro.lua
-Actions\EquipmentSet.lua
-Actions\Item.lua
-Actions\Flyout.lua
-BazBars.xml
-Button.lua
-FlyoutPopup.lua
-Bar.lua
-Dialogs.lua
-Keybinds.lua
-Options.lua
-
-UserGuide.lua
+Bootstrap.lua
+Core\Core.lua
+Core\DevErrors.lua
+Core\Events.lua
+Core\Profiles.lua
+Core\ProfilesPage.lua
+Core\SettingsAudit.lua
+Core\Commands.lua
+Core\UI.lua
+Core\Timers.lua
+Core\ObjectPool.lua
+Core\Format.lua
+Core\Units.lua
+Core\Interrupt.lua
+Core\Compat.lua
+Core\TaintScan.lua
+Core\MinimapButton.lua
+Core\ButtonGlow.lua
+Core\EditMode.lua
+Core\Serialization.lua
+Core\Widgets.lua
+Core\CombatReload.lua
+Skin\Skin.lua
+Skin\Theme.lua
+Skin\Fills.lua
+Skin\Skins.lua
+Skin\Settings.lua
+Core\StatusBar.lua
+Core\Dock.lua
+Core\DockMover.lua
+Core\TabStrip.lua
+Core\SideTabs.lua
+Core\Options\Constants.lua
+Core\Options\WidgetFactories.lua
+Core\Options\LayoutEngine.lua
+Core\Options\ListDetail.lua
+Core\Options\PageBuilders.lua
+Core\Options\ContentFactories.lua
+Core\Options\Registration.lua
+Core\Options\SettingsSpec.lua
+Core\Options\UserGuide.lua
+Core\CopyDialog.lua
+Core\Popup.lua
+Core\SecureActionPopup.lua
+Core\IconPicker.lua
+Modules\Bars\Constants.lua
+Modules\Bars\Core.lua
+Modules\Bars\Actions\Registry.lua
+Modules\Bars\Actions\MacroText.lua
+Modules\Bars\Actions\Spell.lua
+Modules\Bars\Actions\Mount.lua
+Modules\Bars\Actions\Macro.lua
+Modules\Bars\Actions\EquipmentSet.lua
+Modules\Bars\Actions\Item.lua
+Modules\Bars\Actions\Flyout.lua
+Modules\Bars\Bars.xml
+Modules\Bars\Button.lua
+Modules\Bars\FlyoutPopup.lua
+Modules\Bars\Bar.lua
+Modules\Bars\AutoFill.lua
+Modules\Bars\Dialogs.lua
+Modules\Bars\Keybinds.lua
+Modules\Bars\DropToCreate.lua
+Modules\Bars\Options.lua
+Modules\Bars\UserGuide.lua
+Modules\MicroMenu\Core.lua
+Modules\MicroMenu\Bar.lua
+Modules\MicroMenu\Settings.lua
+BarHost.lua
+SharedMedia.lua
+XPBar.lua
+XP\Update.lua
+MicroMenu.lua
+BagBar.lua
+Docking.lua
+Settings.lua

@@ -1,1 +1,1 @@
-# No bundled libs - BazCore is an external dependency
+# BazBars is self-contained; optional integrations are not required.

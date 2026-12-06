@@ -1,12 +1,44 @@
-# BazBars Changelog
+# 062 — Self-contained BazUI rebuild
 
-## 060 — Flyout combat fixes
+- Rebuilt BazBars from BazUI source for Retail and Forever; BazCore is no longer required.
+- Added editable bag, micro-menu and XP bars with docking, fading and chamfered frames.
+- Added Blizzard bar visibility controls and corrected action-bar spacing and endcaps.
+- Saved settings now use BazBarsStandaloneDB. Legacy BazBarsDB is preserved; recognizable profiles migrate once, but some old formats need a new layout.
+- Toy and battle-pet action handlers from the previous implementation are not included.
 
-**Flyouts close the moment you cast, even in combat.** With BazCore 121,
-casting from an open flyout closes it immediately instead of leaving it
-open until combat ends.
+- Added Match Parent Width for children docked above or below a parent.
+- Clipped XP fills, rested overlays, ticks and sheen to the chamfered interior.
+- Consolidated General settings and moved automatic placement/cast timing to Advanced.
+- Added clear BazBars / Blizzard default / Hidden choices for bag and micro-menu bars.
+- Made macro labels independent per bar, with a default for newly created bars.
+- Registered the bundled font as BazBars DorisPP with optional LibSharedMedia.
 
-**No more error when closing flyout settings mid-fight.** If combat began
-while a flyout's settings dialog was open, pressing Cancel, Apply or the
-close button tripped Blizzard's protected-frame guard. The flyout now
-closes once combat ends instead.
+# 061-preview
+
+- Rebuilt from BazUI's current Bars module and embedded supporting framework.
+- Removed the BazCore installation requirement.
+- Isolated globals, frames, settings, commands and assets from BazUI.
+- Added standalone profiles, settings, error reports and minimap controls.
+- Kept legacy saved data intact, with conservative profile migration.
+- Made automatic spell placement and world-drop bar creation opt-in.
+- Removed an obsolete cast-on-key-up prompt; buttons respect the game's cast timing setting. Corrected settings and manual text.
+- Added a settings toggle to hide all eight Blizzard action bars, alongside main-bar-only and artwork-only controls.
+- Fixed profile switching by retaining BazUI's optional notification bridge in the extraction.
+- Added independent bag bar and micro menu visibility controls, saved per profile and deferred during combat.
+- Fixed squished endcaps by preserving each gryphon or wyvern atlas region's native aspect ratio at every size.
+- Added per-bar Endcap Spacing in Edit Mode, from -100 to +200 pixels, with live symmetric positioning.
+- Added Endcap Vertical Offset to move both endcaps up or down together, from -100 to +100 pixels.
+- Corrected native buttons appearing too high inside background panels by accounting for the atlas's uneven shadow space; Masque layouts keep their own alignment.
+- Applied the corresponding horizontal correction so native button artwork has equal left and right panel margins.
+- Extracted BazUI's Micro Menu as a standalone BazBars bar with Edit Mode positioning, layout, skin, opacity and individual button settings.
+- Added an editor handoff: Blizzard's Edit Mode temporarily gets its buttons back, then BazBars restores its own saved layout.
+- Added optional chamfered background panel corners for action bars and the micro menu.
+- Shortened the Fill empty slots button label and moved its explanation into the description.
+- Added micro menu mouseover fading with adjustable faded opacity, and exposed faded opacity for action bars too. Both stay fully visible in Edit Mode.
+- Made mouseover fades reach their exact target within 0.25 seconds, preventing lingering faint outlines at 0% faded opacity.
+- Added Show Macro Names under each action bar's Behavior settings; global visibility changes respect the per-bar choice.
+- Added a managed XP bar using BazUI's status bar widget and extracted XP update logic, with Edit Mode positioning, rested XP, text formats, fading and native editor handoff.
+- Made Use BazBars XP bar the single XP toggle: off always restores Blizzard's default, regardless of the old stock-bar hide setting.
+- Connected action, micro menu and XP bars to the docking engine, with edge previews, saved attachments, adjustable gaps and Alt to bypass docking.
+- Added a configurable bag bar with the same shared editor, docking, fading, opacity and panel behaviors. Preserved Hide bag bar and added a native-editor handoff.
+- Added chamfered XP frames and fixed default XP suppression for modern status-bar containers without suppressing reputation slots.
