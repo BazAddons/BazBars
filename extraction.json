@@ -1,6 +1,6 @@
 {
   "source": "BazUI",
-  "version": "062",
+  "version": "064",
   "sha256": {
     "Core/Core.lua": "5b692c543ef2f3fc5d62d4425eef6c264113b46496a6544a05f8f45322f5b2f3",
     "Core/DevErrors.lua": "0b8806962019ec1f2b3182ecd22cb6c5e6f94805c949946b6cd9bec3010e2231",
@@ -28,7 +28,7 @@
     "Skin/Fills.lua": "44c82c414506d66a5bd20846f64a4d9e0e8f07b55cb8bf88f9bb2625211164ab",
     "Skin/Skins.lua": "c3b54ee3b29fb37ce065455af7e8d615e44bcc0cc76e55c51ba6a6eb647bc56d",
     "Skin/Settings.lua": "957ae6f40b9393348fcdb235532eb35a56db561e2125e000646dd78ae03851d6",
-    "Core/StatusBar.lua": "c71d778acd29cc2d27b4492f17f2db3960f9e477a54ec618209666d621c531e6",
+    "Core/StatusBar.lua": "b353fc06e21f94592927d336750e08bf4b54310e5a3e659000f0761e9bf04a91",
     "Core/Dock.lua": "b75791bf1d081ac298f1b6554d899729035ffc840f1ddde780b4640427c96560",
     "Core/DockMover.lua": "e6d237bc9cfcb1f82cc9e3a3b54ddca5d8e9e07db493cf2fa6ab1b04ba660aa2",
     "Core/TabStrip.lua": "748c34cd6bfc35451cde79f45375b049f875d521602839ff86ae54762ebc3814",

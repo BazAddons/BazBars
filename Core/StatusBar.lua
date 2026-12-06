@@ -115,7 +115,32 @@ local function PaintPolygon(bar, key, points, color, layer, material)
     local parts = bar._chamferFills[key] or {}
     bar._chamferFills[key] = parts
     local count = 0
-    for i = 2, #points - 1 do
+    -- Use ordinary, correctly wound quads whose bounds contain their pixels.
+    -- Collapsing a 1x1 texture into a large triangle gives the client invalid
+    -- texture bounds and degenerate UVs, despite looking correct in a vertex
+    -- model. Horizontal slabs retain the polygon's exact clipped silhouette.
+    local levels = {}
+    for _, point in ipairs(points) do levels[#levels + 1] = point[2] end
+    table.sort(levels)
+    local function Extents(y)
+        local left, right
+        local previous = points[#points]
+        for _, current in ipairs(points) do
+            local dy = current[2] - previous[2]
+            if dy ~= 0 and y >= math.min(previous[2], current[2]) and y <= math.max(previous[2], current[2]) then
+                local x = previous[1] + (y - previous[2]) / dy * (current[1] - previous[1])
+                left, right = math.min(left or x, x), math.max(right or x, x)
+            end
+            previous = current
+        end
+        return left, right
+    end
+    local function Slab(top, bottom)
+        if bottom <= top then return end
+        local tl, tr = Extents(top)
+        local bl, br = Extents(bottom)
+        local left, right = math.min(tl, bl), math.max(tr, br)
+        if right <= left then return end
         count = count + 1
         local texture = parts[count]
         if not texture then
@@ -123,27 +148,28 @@ local function PaintPolygon(bar, key, points, color, layer, material)
             parts[count] = texture
         end
         texture:ClearAllPoints()
-        texture:SetPoint("TOPLEFT", bar.fill, "TOPLEFT")
-        texture:SetSize(1, 1)
-        local a, b, c = points[1], points[i], points[i + 1]
-        texture:SetVertexOffset(1, a[1], -a[2])
-        texture:SetVertexOffset(2, b[1], 1 - b[2])
-        texture:SetVertexOffset(3, c[1] - 1, -c[2])
-        texture:SetVertexOffset(4, c[1] - 1, 1 - c[2])
+        texture:SetPoint("TOPLEFT", bar.fill, "TOPLEFT", left, -top)
+        texture:SetSize(right - left, bottom - top)
         if material and material.file then
             texture:SetTexture(material.file)
             local function UV(p)
                 return material.left + p[1] / bar._innerWidth * (material.right - material.left),
                     material.top + p[2] / bar._innerHeight * (material.bottom - material.top)
             end
-            local au, av = UV(a); local bu, bv = UV(b); local cu, cv = UV(c)
-            texture:SetTexCoord(au, av, bu, bv, cu, cv, cu, cv)
+            local au, av = UV({tl,top}); local bu, bv = UV({bl,bottom})
+            local cu, cv = UV({tr,top}); local du, dv = UV({br,bottom})
+            texture:SetTexCoord(au, av, bu, bv, cu, cv, du, dv)
             texture:SetVertexColor(color[1], color[2], color[3], color[4] or 1)
         else
             texture:SetColorTexture(color[1], color[2], color[3], color[4] or 1)
         end
+        texture:SetVertexOffset(1, tl - left, 0)
+        texture:SetVertexOffset(2, bl - left, 0)
+        texture:SetVertexOffset(3, tr - right, 0)
+        texture:SetVertexOffset(4, br - right, 0)
         texture:Show()
     end
+    for i = 1, #levels - 1 do Slab(levels[i], levels[i + 1]) end
     for i = count + 1, #parts do parts[i]:Hide() end
 end
 
@@ -156,6 +182,10 @@ function BarMixin:_LayoutChamferFill()
     end
     local w, h = self._innerWidth, self._innerHeight
     if not w or not h or w <= 0 or h <= 0 then return end
+    -- StatusBar reapplies its own color when the native texture is updated.
+    -- Hiding only that texture's alpha is temporary; suppress the owner's
+    -- color too, while our independent polygon textures remain visible.
+    self.fill:SetStatusBarColor(1, 1, 1, 0)
     if source then source:SetAlpha(0) end
     if self.overlay then self.overlay:Hide() end
     if self.spark then self.spark:Hide() end
@@ -228,6 +258,9 @@ function BarMixin:SetFillColor(color)
     -- so setting one of them sometimes and the other the rest of the time
     -- would leave whichever was set last on a texture that gets reused.
     if def and texture and texture.SetGradient and CreateColor then
+        -- Restore the owning StatusBar as well when leaving chamfer mode.
+        -- Otherwise its next render overwrites the gradient with alpha zero.
+        self.fill:SetStatusBarColor(1, 1, 1, 1)
         local topR, topG, topB, botR, botG, botB
         if def.gradient then
             topR, topG, topB = Shade(color, LIFT)
@@ -350,6 +383,10 @@ function BarMixin:SetValue(fraction, maximum)
         self.fill:SetValue(fraction)
         if self.spark then self.spark:Hide() end
         if self.overlay then self.overlay:Hide() end
+        if self._chamfered then
+            self:_LayoutChamferFill()
+            self:SetFillColor(self._fillColor)
+        end
         return
     end
 

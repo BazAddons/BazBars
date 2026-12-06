@@ -1,3 +1,15 @@
+# 064 — Native XP fill opacity
+
+- Fixed the XP fill bleeding into chamfered corners; confirmed visually in Forever.
+- Suppressed the native rectangular fill at its owning StatusBar, preventing the client from restoring alpha=1 underneath chamfered fills.
+- Restored native color when switching back to square corners or native value rendering.
+- Added a regression check that simulates the client's deferred color refresh.
+
+# 063 — XP chamfer rendering (local test)
+
+- Replaced collapsed triangle textures with bounded trapezoid sections for XP fills, rested overlays, ticks and sheen.
+- Added regression checks for texture bounds and non-degenerate rendering geometry at near-empty and near-full values.
+
 # 062 — Self-contained BazUI rebuild
 
 - Rebuilt BazBars from BazUI source for Retail and Forever; BazCore is no longer required.
