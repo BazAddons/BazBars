@@ -1,3 +1,29 @@
+# 068 — First-install layout and flyouts
+
+- New installations start with a 16-slot main bar, a six-column, two-row bar above it, and a single hover slot at the upper left.
+- The XP bar matches the main bar's width. The micro menu appears on hover at the top center. Existing players keep their layouts and assignments.
+- Flyouts follow their bar's chamfered corners and honor the selected column count when resizing. Pinned and last-used actions follow their slots.
+- Removed the combat reload popup. BazBars reports delayed setup in chat and finishes when combat ends.
+
+# 067 — Main General tab
+
+- Added General beside Profiles at the main BazBars settings entry.
+- Exposed launcher placement, snapping, interface font, Edit bars and a Bar settings shortcut there.
+- Open the main General tab from /bb and the launcher; /bb profiles opens Profiles directly.
+
+# 066 — Launcher placement
+
+- Added Settings launcher choices in General: Minimap button, Addon compartment menu, or Off.
+- Reused the same embedded launcher controller as BazGPS; each addon keeps its own choice.
+- Preserved the previous minimap-button hide setting on upgrade.
+
+# 065 — BazBars icon and shared settings
+
+- Shared the existing settings renderer with BazGPS through the embedded BazSettings library; tabs and saved options remain unchanged.
+
+- Restored BazBars' built-in game icon in the addon list, action-bar settings and minimap button.
+- Desaturated out-of-range icons before tinting them red, preserving artwork detail consistently across spell colors. Normal colors return in range.
+
 # 064 — Native XP fill opacity
 
 - Fixed the XP fill bleeding into chamfered corners; confirmed visually in Forever.

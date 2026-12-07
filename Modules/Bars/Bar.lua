@@ -39,6 +39,7 @@ function Bar:Create(barData)
     frame.barID = id
     frame.barData = barData
     frame.buttons = {}
+    frame.bbFlyoutChrome = {}
 
     -- Masque group for this bar
     if Masque then
@@ -200,35 +201,6 @@ function Bar:CreateSingleButton(frame, barData, r, c)
     btn.cooldown:Hide()
     btn.Count:SetText("")
 
-    -- Direct event handler (avoids taint from AceEvent callbacks)
-    btn:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-    btn:RegisterEvent("BAG_UPDATE")
-    btn:RegisterEvent("BAG_UPDATE_COOLDOWN")
-    btn:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW")
-    btn:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_HIDE")
-    btn:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-    btn:RegisterEvent("SPELL_UPDATE_USABLE")
-
-    btn:SetScript("OnEvent", function(self, event, arg1)
-        if not self.action then return end
-
-        -- Route events to generic update functions; they check the action
-        -- handler internally.
-        if event == "SPELL_UPDATE_COOLDOWN" or event == "BAG_UPDATE_COOLDOWN" then
-            addon.Button:UpdateCooldown(self)
-        elseif event == "BAG_UPDATE" then
-            addon.Button:UpdateCount(self)
-            addon.Button:UpdateUsable(self)
-        elseif event == "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW"
-            or event == "SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" then
-            addon.Button:UpdateGlow(self)
-        elseif event == "PLAYER_EQUIPMENT_CHANGED" then
-            addon.Button:UpdateEquipped(self)
-        elseif event == "SPELL_UPDATE_USABLE" then
-            addon.Button:UpdateUsable(self)
-        end
-    end)
-
     frame.buttons[r] = frame.buttons[r] or {}
     frame.buttons[r][c] = btn
 
@@ -296,6 +268,16 @@ function Bar:ApplyBackground(frame)
     if not bd then return end
     local Theme = BazBars.Skin and BazBars.Skin.Theme
     local wanted = Bars.GetBarSetting(bd, "background") == true
+    local chamfer = wanted and Bars.GetBarSetting(bd, "backgroundChamfer") and 6 or nil
+    if frame.bbFlyoutChrome.chamfer ~= chamfer then
+        frame.bbFlyoutChrome.chamfer = chamfer
+        for _, row in pairs(frame.buttons) do
+            for _, button in pairs(row) do
+                local popup = button._bazFlyoutPopup
+                if popup then popup:RefreshChrome() end
+            end
+        end
+    end
 
     if not wanted then
         if frame.bbBackground then frame.bbBackground:Hide() end
@@ -310,7 +292,7 @@ function Bar:ApplyBackground(frame)
         bg:SetAllPoints(frame)
         frame.bbBackground = bg
     end
-    Theme.ApplyDialog(bg, nil, nil, Bars.GetBarSetting(bd, "backgroundChamfer") and 6 or nil)
+    Theme.ApplyDialog(bg, nil, nil, chamfer)
     bg:Show()
 end
 

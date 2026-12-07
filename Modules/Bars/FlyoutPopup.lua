@@ -38,9 +38,8 @@ local function GridFor(data)
 
     local rows = math.max(1, data.rows or 1)
     local cols = math.max(1, data.cols or 3)
-    if rows * cols < highest then
-        cols = math.ceil(highest / rows)
-    end
+    -- A spellbook flyout can gain cells after its shape was saved.
+    rows = math.max(rows, math.ceil(highest / cols))
     return rows, cols, cells
 end
 
@@ -54,6 +53,7 @@ local function BuildOpts(button, data)
 
     return {
         parent       = button,
+        chrome       = button:GetParent().bbFlyoutChrome,
         toggleButton = "RightButton",
         direction    = data.direction or "UP",
         rows         = rows,

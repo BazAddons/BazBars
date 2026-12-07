@@ -3,6 +3,10 @@
 A self-contained extraction of BazUI's action bars, for Retail and Forever.
 No BazCore or BazUI installation is required. Masque is optional.
 
+Settings bundle the shared BazSettings renderer also used by BazGPS. Tabs,
+controls and User Manual pages come from one implementation; each addon keeps
+its own settings and works without the other installed.
+
 Extract the ZIP into `Interface/AddOns` so the entry point is
 `Interface/AddOns/BazBars/BazBars.toc`, replacing the existing BazBars folder.
 Back up your old BazBars folder and saved variables before upgrading.
@@ -19,9 +23,11 @@ drag-to-create option, range and cooldown displays, per-character button
 assignments, import/export and quick keybinding. Toy and battle-pet action
 handlers from the older BazBars are not included in BazUI's extraction.
 
-Fresh installs leave Blizzard's bars, stance bar, XP and reputation displays
-alone. Automatic spell placement and dropping over the world to create a bar
-are opt-in. Enable them under Bars > Advanced if desired.
+On first install, BazBars shows a 16-slot main bar at bottom center, a two-row
+bar above it, and a single hover slot at the upper left. The XP bar sits below
+the main bar and the micro menu appears when you hover at the top center.
+Blizzard's action bars and bag bar start hidden. To populate the new slots
+from your character's spellbook, choose **Bars > Advanced > Fill empty slots**.
 
 Settings live in `BazBarsStandaloneDB`, errors in `BazBarsDevDB`. The older
 `BazBarsDB` remains saved and is never changed by migration. Profiles with a
@@ -54,7 +60,14 @@ float again. Match Parent Width fits a child above or below its parent and
 follows parent resizing. Hold Alt during a drag to bypass docking, or switch
 off Snap bars together under General. Button size is unchanged by matching.
 
-General holds minimap, snapping and interface-font settings. Advanced contains
+The main BazBars entry has **General** and **Profiles** tabs. General holds
+the Settings launcher, snapping, interface-font settings, Edit bars and a
+shortcut to the detailed Bar settings. `/bb` and the launcher open General;
+`/bb profiles` opens Profiles directly.
+Choose Minimap button, Addon compartment menu, or Off for the launcher;
+`/bb` still opens settings in every mode. The menu option uses the minimap
+button on clients without the compartment. Existing hidden buttons stay off
+on upgrade, and BazGPS has its own independent choice. Advanced contains
 optional automatic spell placement and the game-wide cast timing preference.
 Macro-name visibility is per action bar; General only sets the default for new
 bars. The bundled font is registered as "BazBars DorisPP" with LibSharedMedia

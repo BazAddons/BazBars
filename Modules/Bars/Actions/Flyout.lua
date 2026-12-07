@@ -174,6 +174,39 @@ Flyout.GetCurrentAction = GetCurrentAction
 Flyout.MaxCellIndex    = MaxCellIndex
 Flyout.CountCells      = CountCells
 
+local function FitGrid(data, changedAxis)
+    data.rows = math.max(1, data.rows or 1)
+    data.cols = math.max(1, data.cols or DEFAULT_COLS)
+    local cells = data.flyoutID and ResolveCells(data) or data.cells
+    local highest = MaxCellIndex(cells)
+    if highest <= data.rows * data.cols then return end
+
+    -- Keep the dimension the player chose. Grow the other only if the
+    -- actions themselves cannot fit, even after using the empty slots.
+    local count = CountCells(cells)
+    if changedAxis == "rows" then
+        data.cols = math.max(data.cols, math.ceil(count / data.rows))
+    else
+        data.rows = math.max(data.rows, math.ceil(count / data.cols))
+    end
+
+    local lastFree = data.rows * data.cols
+    if highest <= lastFree then return end
+    -- Shift overflow into gaps, keeping order and any gaps that still fit.
+    local fitted, movedTo = {}, {}
+    for old = highest, 1, -1 do
+        if cells[old] then
+            local index = math.min(old, lastFree)
+            fitted[index] = cells[old]
+            movedTo[old] = index
+            lastFree = index - 1
+        end
+    end
+    data.cells = fitted
+    data.pinnedIndex = movedTo[data.pinnedIndex]
+    data.currentIndex = movedTo[data.currentIndex]
+end
+
 function Flyout.MakeDefault(shape)
     shape = shape or {}
     return {
@@ -510,6 +543,8 @@ function Flyout.deserialize(saved)
         local savedCount = CountCells(saved.cells)
         if savedCount > 0 and CountCells(data.cells) == 0 then return nil end
     end
+    -- Older saves can already have a chosen width smaller than their last slot.
+    FitGrid(data)
     return data
 end
 
@@ -604,6 +639,7 @@ function Flyout:SetShape(button, key, value)
     local data = button and button.action and button.action.data
     if not data then return end
     data[key] = value
+    if key == "rows" or key == "cols" then FitGrid(data, key) end
     Flyout.apply(button, data)
     addon.Button:UpdateButton(button)
     addon.Button:SaveButton(button)

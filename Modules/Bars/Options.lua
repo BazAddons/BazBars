@@ -307,12 +307,10 @@ local function GetGeneralOptionsTable(advanced)
     if BazBars.IsStandaloneBars then
         args.addonHeader = { order = 1, type = "header", name = "Bars" }
         args.edit = { order = 2, type = "execute", name = "Edit bars", func = function() BazBars:ToggleEditMode() end }
-        args.minimap = { order = 3, type = "toggle", name = "Show minimap button",
-            get = function() return not (BazBarsStandaloneDB.minimap and BazBarsStandaloneDB.minimap.hide) end,
-            set = function(_, value)
-                BazBarsStandaloneDB.minimap = BazBarsStandaloneDB.minimap or {}; BazBarsStandaloneDB.minimap.hide = not value
-                if value then BazBars:ShowMinimapButton() else BazBars:HideMinimapButton() end
-            end }
+        args.minimap = { order = 3, type = "select", name = "Settings launcher",
+            values = BazBars.launcher.values, desc = BazBars.launcher.description,
+            get = function() return BazBars.launcher:GetMode() end,
+            set = function(_, value) BazBars.launcher:SetMode(value) end }
         args.snapBars = { order = 4, type = "toggle", name = "Snap bars together",
             desc = "Attach bars at their edges in Bars Edit Mode. Hold Alt while dragging to bypass docking.",
             get = function() return BazBarsStandaloneDB.snapping ~= false end,
@@ -436,5 +434,5 @@ function Options:Refresh()
 end
 
 function Options:Open()
-    BazBars:OpenOptionsPanel(MODULE_KEY)
+    BazBars:OpenOptionsPanel(BazBars.IsStandaloneBars and "BazBars" or MODULE_KEY)
 end

@@ -2,7 +2,7 @@
 ## Title: BazBars
 ## Notes: Independent action bars with flyouts, keybindings, profiles and Edit Mode. Self-contained.
 ## Author: Baz4k
-## Version: 064
+## Version: 068
 ## X-License: GPL-2.0-or-later
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBars
@@ -10,7 +10,7 @@
 ## Category: Action Bars
 ## SavedVariables: BazBarsStandaloneDB, BazBarsDevDB, BazBarsDB
 ## OptionalDeps: Masque, LibSharedMedia-3.0
-## IconTexture: Interface\Icons\Ability_Warrior_BattleShout
+## IconTexture: 5213776
 
 Bootstrap.lua
 Core\Core.lua
@@ -33,7 +33,6 @@ Core\ButtonGlow.lua
 Core\EditMode.lua
 Core\Serialization.lua
 Core\Widgets.lua
-Core\CombatReload.lua
 Skin\Skin.lua
 Skin\Theme.lua
 Skin\Fills.lua
@@ -42,17 +41,9 @@ Skin\Settings.lua
 Core\StatusBar.lua
 Core\Dock.lua
 Core\DockMover.lua
-Core\TabStrip.lua
+Libs\BazSettings.lua
+SettingsLibrary.lua
 Core\SideTabs.lua
-Core\Options\Constants.lua
-Core\Options\WidgetFactories.lua
-Core\Options\LayoutEngine.lua
-Core\Options\ListDetail.lua
-Core\Options\PageBuilders.lua
-Core\Options\ContentFactories.lua
-Core\Options\Registration.lua
-Core\Options\SettingsSpec.lua
-Core\Options\UserGuide.lua
 Core\CopyDialog.lua
 Core\Popup.lua
 Core\SecureActionPopup.lua
@@ -80,6 +71,8 @@ Modules\Bars\UserGuide.lua
 Modules\MicroMenu\Core.lua
 Modules\MicroMenu\Bar.lua
 Modules\MicroMenu\Settings.lua
+Libs\BazLauncher.lua
+Launcher.lua
 BarHost.lua
 SharedMedia.lua
 XPBar.lua

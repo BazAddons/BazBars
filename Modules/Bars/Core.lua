@@ -185,7 +185,7 @@ addon = BazBars:RegisterModule("Bars", {
     -- Minimap button
     minimap = {
         label = "Bars",
-        icon = "Interface\\Icons\\Ability_Warrior_BattleShout",
+        icon = 5213776,
         onClick = function(button)
             local bb = BazBars:GetModule("Bars")
             if button == "LeftButton" then
@@ -580,9 +580,10 @@ end
 
 function addon:ApplyStatusBarVisibility()
     if InCombatLockdown() then
-        self:On("PLAYER_REGEN_ENABLED", function() self:ApplyStatusBarVisibility() end)
+        self._pendingStatusBarVisibility = true
         return
     end
+    self._pendingStatusBarVisibility = nil
 
     local p = addon.db and addon.db.profile or {}
     local hide = {
@@ -782,6 +783,7 @@ addon.config.onReady = function(self)
             addon._pendingBlizzardBarVisibility = nil
             addon:ApplyDefaultBarVisibility()
         end
+        if addon._pendingStatusBarVisibility then addon:ApplyStatusBarVisibility() end
     end)
 
     -- And any bar whose own visibility driver could not be set while the
@@ -799,7 +801,7 @@ addon.config.onReady = function(self)
     -- button on every event. High-frequency combat events like
     -- SPELL_UPDATE_COOLDOWN can fire dozens of times per second in
     -- raids; doing a full update pass each time was the main perf hit.
-    self:On("SPELL_UPDATE_COOLDOWN", function() addon:UpdateAllCooldowns() end)
+    self:On({ "SPELL_UPDATE_COOLDOWN", "BAG_UPDATE_COOLDOWN" }, function() addon:UpdateAllCooldowns() end)
     self:On("SPELL_UPDATE_USABLE",  function() addon:UpdateAllUsable() end)
     self:On("UNIT_POWER_UPDATE",    function() addon:UpdateAllUsable() end)
     self:On("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", function() addon:UpdateAllGlow() end)
@@ -939,7 +941,8 @@ function addon:UpdateAllMacroNames()
 end
 
 function addon:OnRangeEvent()
-    ForEachButton(function(btn) self.Button:UpdateRange(btn) end)
+    local unit = self.Button.RangeUnit() or false
+    ForEachButton(function(btn) self.Button:UpdateRange(btn, unit) end)
 end
 
 ---------------------------------------------------------------------------

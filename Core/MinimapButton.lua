@@ -18,7 +18,7 @@ local DEFAULT_ANGLE = 225
 
 -- The suite's face on the minimap. A remote control, which is what the
 -- button is: one press and something else opens.
-local BUTTON_ICON = "Interface\\Icons\\INV_Gizmo_GoblingTonkController"
+local BUTTON_ICON = 5213776
 
 local button = nil
 
@@ -106,7 +106,7 @@ local function CreateButton()
             local bars = BazBars:GetModule("Bars")
             if not InCombatLockdown() and bars then bars:CreateNewBar() end
         else
-            BazBars:OpenOptionsPanel("Bars")
+            BazBars:OpenOptionsPanel("BazBars")
         end
     end)
     btn:RegisterForClicks("LeftButtonUp", "MiddleButtonUp", "RightButtonUp")

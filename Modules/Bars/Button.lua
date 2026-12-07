@@ -125,10 +125,13 @@ function Button:UpdateUsable(btn)
     -- frame alone and reddens only the keybind text, so the usable
     -- colors below still have to run in that case.
     local tintAll = outOfRange and addon.db.profile.fullRangeColor ~= false
+    -- Tint brightness instead of the original RGB channels: a blue icon
+    -- should retain its detail under red just as a red icon does.
+    btn.icon:SetDesaturated(tintAll)
 
     if tintAll then
-        btn.icon:SetVertexColor(0.8, 0.1, 0.1)
-        if btn.NormalTexture then btn.NormalTexture:SetVertexColor(0.8, 0.1, 0.1) end
+        btn.icon:SetVertexColor(1.0, 0.2, 0.2)
+        if btn.NormalTexture then btn.NormalTexture:SetVertexColor(1.0, 0.15, 0.15) end
         if btn.Name then btn.Name:SetVertexColor(0.8, 0.1, 0.1) end
         if btn.HotKey then btn.HotKey:SetVertexColor(0.8, 0.1, 0.1) end
         return
@@ -189,11 +192,11 @@ end
 -- the same one.
 Button.RangeUnit = RangeUnit
 
-function Button:UpdateRange(btn)
+function Button:UpdateRange(btn, unit)
     if not btn.action then return end
 
     local outOfRange = false
-    local unit = RangeUnit()
+    if unit == nil then unit = RangeUnit() end
     if unit then
         local handler, data = GetHandler(btn)
         if handler and handler.isInRange then

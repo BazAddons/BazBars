@@ -86,7 +86,7 @@
 --     hideOnCast   = true,             -- auto-hide popup after a click
 --     chrome       = {                 -- color overrides; omit for the
 --       bgColor   = { r, g, b, a },    -- suite's own panel colors
---       edgeColor = { r, g, b, a },
+--       chamfer   = 6,                 -- corner cut in UI units
 --     },
 --   }
 ---------------------------------------------------------------------------
@@ -343,7 +343,7 @@ local function ApplyChrome(popup)
     -- has nothing to sit on any more - the border is the border - so only
     -- the interior is still its to choose.
     local chrome = popup._opts.chrome or {}
-    theme.ApplyDialog(popup, chrome.bgColor)
+    theme.ApplyDialog(popup, chrome.bgColor, nil, chrome.chamfer)
 end
 
 local function ApplyAnchor(popup)
@@ -550,14 +550,15 @@ function BazBars:CreateSecureActionPopup(opts)
     popup:SetClampedToScreen(true)
     popup:Hide()
     popup._cells = {}
+    popup.RefreshChrome = ApplyChrome
 
     function popup:Configure(newOpts)
         self._opts = newOpts
         -- Read by the cells' secure hide-on-cast wrap.
         self:SetAttribute("bazHideOnCast", newOpts.hideOnCast ~= false)
-        ApplyChrome(self)
         ApplyAnchor(self)
         LayoutCells(self)
+        self:RefreshChrome()
         ApplyCellContent(self)
         WireSecureToggle(self)
     end

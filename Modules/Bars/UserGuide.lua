@@ -195,7 +195,7 @@ BazBars:RegisterUserGuide("Bars", {
         {
             title = "Settings for every bar",
             blocks = {
-                { type = "paragraph", text = "The |cffffd700General|r page holds what applies across the module rather than to one bar." },
+                { type = "paragraph", text = "The |cffffd700General|r page holds what applies across all bars. Settings launcher chooses Minimap button, Addon compartment menu, or Off. /bb always opens settings, even with the launcher off." },
                 { type = "h3", text = "Blizzard UI" },
                 { type = "table", columns = { "Setting", "What it does" }, rows = {
                     { "Hide all Blizzard action bars", "Hides the main bar and additional bars 2-8. Existing keybindings still work. Changes made in combat apply after combat. Stance, pet and vehicle bars are separate." },
