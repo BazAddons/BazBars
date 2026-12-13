@@ -225,16 +225,47 @@ function Theme.FontChoices(opts)
     local prefix = opts.prefix or ""
     local values = { game = opts.gameLabel or "Game default" }
     for _, face in ipairs(Theme.FontFaces()) do
-        values[prefix .. face.key] = face.key == "baz" and "DorisPP" or face.label
+        -- The game's face is the "game" choice above.
+        if face.key ~= "game" then
+            values[prefix .. face.key] = face.key == "baz" and "DorisPP" or face.label
+        end
     end
     local media = opts.sharedMedia and LibStub and LibStub("LibSharedMedia-3.0", true)
     if media then
         for _, name in ipairs(media:List("font") or {}) do
             -- DorisPP is already listed, from this addon's own copy.
-            if not name:lower():find("dorispp", 1, true) then values["lsm:" .. name] = name end
+            if not name:lower():gsub("%s", ""):find("dorispp", 1, true) then values["lsm:" .. name] = name end
         end
     end
     return values
+end
+
+-- The game's font first, then the rest by name: a drop-down's sorting.
+function Theme.FontOrder(opts)
+    local values, keys = Theme.FontChoices(opts), {}
+    for key in pairs(values) do if key ~= "game" then keys[#keys + 1] = key end end
+    table.sort(keys, function(a, b) return values[a]:lower() < values[b]:lower() end)
+    table.insert(keys, 1, "game")
+    return keys
+end
+
+-- The file for a font choice, or nil for the game's own. Given the text
+-- to draw, a face that lacks its letters falls back to one that has them.
+function Theme.FontPath(key, text, opts)
+    if type(key) ~= "string" or key == "game" then return nil end
+    if key:sub(1, 4) == "lsm:" then
+        local media = LibStub and LibStub("LibSharedMedia-3.0", true)
+        return media and media:Fetch("font", key:sub(5), true)
+    end
+    local prefix = opts and opts.prefix or ""
+    if prefix ~= "" and key:sub(1, #prefix) == prefix then key = key:sub(#prefix + 1) end
+    for _, face in ipairs(Theme.FontFaces()) do
+        if face.key == key then
+            if text and not Theme.CanDraw(text) then return Theme.FaceFor(text) end
+            return face.path
+        end
+    end
+    return text and Theme.FaceFor(text) or nil
 end
 
 -- Which face is wanted, as a key into the list above.
