@@ -17,7 +17,7 @@
 --   A switch shows what it is set to. Auto-assignment was three buttons
 --   you pressed and got no answer from, so the only way to find out what
 --   a character was pinned to was to log in as it. They are toggles now,
---   labelled with the character, spec and class they actually mean.
+--   labeled with the character, spec and class they actually mean.
 --
 --   Nothing is said twice. The note at the top repeated the two facts the
 --   dropdown label already carried.

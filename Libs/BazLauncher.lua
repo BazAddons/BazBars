@@ -69,6 +69,7 @@ local function CreateButton(launcher)
     btn:RegisterForClicks("LeftButtonUp", "MiddleButtonUp", "RightButtonUp")
     btn:SetScript("OnClick", function(self, which)
         if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+        if launcher.ticker then launcher.ticker:Hide() end
         options.click(which)
     end)
 
@@ -76,6 +77,7 @@ local function CreateButton(launcher)
     -- itself (options.tooltip) and keep it live while hovered.
     local ticker = CreateFrame("Frame", nil, btn)
     ticker:Hide()
+    launcher.ticker = ticker
     local sinceTick, lastKey = 0, nil
     ticker:SetScript("OnUpdate", function(_, delta)
         if not GameTooltip:IsOwned(btn) then ticker:Hide() return end
@@ -88,7 +90,7 @@ local function CreateButton(launcher)
     btn:SetScript("OnEnter", function(self)
         local x = self:GetCenter()
         GameTooltip:SetOwner(self, x and x > UIParent:GetWidth() / 2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
-        launcher:RefreshTooltip()
+        launcher:FillTooltip()
         sinceTick = 0
         if options.liveTooltip or options.tooltipKey then ticker:Show() end
     end)
@@ -100,8 +102,11 @@ local function CreateButton(launcher)
         ticker:Hide()
         if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
     end)
+    -- Rebuilds the tooltip if this button still owns it.
     function launcher:RefreshTooltip()
-        if not GameTooltip:IsOwned(btn) then return end
+        if GameTooltip:IsOwned(btn) then self:FillTooltip() end
+    end
+    function launcher:FillTooltip()
         lastKey = options.tooltipKey and options.tooltipKey()
         GameTooltip:ClearLines()
         if options.tooltip then

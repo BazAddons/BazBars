@@ -64,7 +64,7 @@ function addon:WidgetOptions()
         appearanceHeader = { order = 20, type = "header", name = "Appearance" },
 
         skin = Toggle(21, "BazBars skin", "skin", true,
-            "Round icons in the suite's ring, which is how the rest of the "
+            "Round icons in a gold ring, which is how the rest of the "
             .. "addon draws a button. Off leaves Blizzard's own art alone - "
             .. "the buttons still sit on this widget and still move with it, "
             .. "they simply keep the shape the game drew them. They are not "

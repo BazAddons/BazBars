@@ -3,7 +3,7 @@
 -- BazBars: can you stop that cast?
 --
 -- One answer, shared. The nameplate cast bar and the dockable target cast
--- bar both colour themselves by it, and two copies of this would be two
+-- bar both color themselves by it, and two copies of this would be two
 -- copies that drift - one of them learning about a class's interrupt and
 -- the other not.
 --
@@ -14,15 +14,15 @@
 --   none     you have no interrupt at all
 --
 -- The third one matters more than it looks. Folding it into "ready" puts
--- GREEN on every ordinary cast for a hunter - the colour that means stop
+-- GREEN on every ordinary cast for a hunter - the color that means stop
 -- it now, shown to somebody who cannot - and green has to mean an action
 -- is available or it means nothing at all.
 --
 -- The other half of the question, whether the cast can be interrupted, is
 -- never asked here. It is secret on every unit but you and your pet, and
--- the way it is used is not to read it: a bar hands its OWN colour pair to
+-- the way it is used is not to read it: a bar hands its OWN color pair to
 -- SetVertexColorFromBoolean and the engine picks within that pair. So this
--- file decides which pair, and never learns which colour was used.
+-- file decides which pair, and never learns which color was used.
 ---------------------------------------------------------------------------
 
 BazBars = BazBars or {}
@@ -108,7 +108,7 @@ function Interrupt.State()
 end
 
 ---------------------------------------------------------------------------
--- The two colours to hand a bar
+-- The two colors to hand a bar
 --
 -- `colors` is optional and lets a caller use its own: keys never, now,
 -- wait and none, each { r, g, b }. Anything missing falls to the defaults
@@ -131,7 +131,7 @@ local function Pick(colors, key)
     return CreateColor(d[1], d[2], d[3], 1)
 end
 
--- Returns the colour for an uninterruptible cast, and the colour for
+-- Returns the color for an uninterruptible cast, and the color for
 -- everything else. Handed straight to SetVertexColorFromBoolean, in that
 -- order: notInterruptible true takes the first.
 function Interrupt.Pair(colors)
@@ -148,7 +148,7 @@ end
 -- The flag may be secret, in which case SetVertexColorFromBoolean does the
 -- choosing; it may also be nil, which the client is entitled to do - the
 -- field is declared nilable - and then there is nothing to choose between
--- and the ordinary colour is used. Asking whether a value is nil is a
+-- and the ordinary color is used. Asking whether a value is nil is a
 -- question about presence and is always allowed; asking what it IS is not.
 function Interrupt.PaintFill(fill, notInterruptible, colors)
     if not fill then return end

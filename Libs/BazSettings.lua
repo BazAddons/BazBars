@@ -656,8 +656,8 @@ function Theme.SetButtonFont(button, blizzardName, color)
     local face = Theme.TintedFontObject(blizzardName, color)
     if not face then return end
 
-    local greyName = DisabledSibling(blizzardName)
-    local gray = greyName and Theme.FontObject(greyName) or face
+    local grayName = DisabledSibling(blizzardName)
+    local gray = grayName and Theme.FontObject(grayName) or face
 
     button:SetNormalFontObject(face)
     button:SetHighlightFontObject(face)
@@ -1018,9 +1018,9 @@ local RAISED_TEXT_PAD = 30
 
 local Raised = {}
 
--- The selected tab wears the colour of whatever it is a tab OF, which
+-- The selected tab wears the color of whatever it is a tab OF, which
 -- the strip is told with opts.tabFill. Left alone it takes the panel
--- colour, which is right for most things.
+-- color, which is right for most things.
 local function RaisedFill(strip, selected)
     if not selected then return Theme.colors.bg end
     return strip.tabFill or Theme.colors.bgRaised
@@ -1367,7 +1367,7 @@ end
 
 -- BazUI.CreateTabStrip(name, parent, opts)
 --   opts.style           "panel" (default), "underline" or "raised"
---   opts.tabFill         "raised" only: the colour of the thing the tabs
+--   opts.tabFill         "raised" only: the color of the thing the tabs
 --                        belong to, so the selected one joins it
 --   opts.minTabWidth     clamp tab widths (default 60 / 120)
 --   opts.maxTabWidth
@@ -1391,7 +1391,7 @@ function BazUI.CreateTabStrip(name, parent, opts)
     strip.tabs           = {}
     strip._pool          = {}
     strip.tabStyle       = opts.style or "panel"
-    -- What the selected tab should be the colour of. Only the "raised"
+    -- What the selected tab should be the color of. Only the "raised"
     -- look uses it; see RaisedFill.
     strip.tabFill        = opts.tabFill
     -- Per style: see STYLE_WIDTHS. One pair of numbers served both until
@@ -5197,6 +5197,8 @@ local function BuildOptionsArgsForEntry(e)
         out.min    = e.min
         out.max    = e.max
         out.step   = e.step
+        -- Live sliders apply while dragging instead of on release.
+        out.live   = e.live
         if e.format == "percent" then
             out.isPercent = true
         else
@@ -5214,6 +5216,7 @@ local function BuildOptionsArgsForEntry(e)
     elseif e.type == "select" then
         out.type   = "select"
         out.values = e.values
+        out.sorting = e.sorting
     elseif e.type == "input" then
         out.type = "input"
     elseif e.type == "header" then

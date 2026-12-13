@@ -33,7 +33,7 @@ BazBars:QueueForLogin(function()
     BazBars:RegisterOptionsTable("BazBars-Profiles", function() return BazBars:GetProfileOptionsTable() end)
     BazBars:AddToSettings("BazBars-Profiles", "Profiles", "BazBars")
     if C_AddOns.IsAddOnLoaded("BazUI") then
-        BazBars:Print("BazUI is also loaded. Disable its Bars and Micro Menu modules so BazBars owns those buttons and /bb.")
+        BazBars:Print("Another addon is also running action bars and /bb. Turn off its bars and micro menu and reload so BazBars owns those buttons.")
     end
     if type(BazBarsDB) == "table" and next(BazBarsDB)
         and not BazBarsStandaloneDB.migration and not BazBarsStandaloneDB.legacyNoticeShown then

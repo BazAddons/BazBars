@@ -14,7 +14,7 @@
 -- An addon on its own simply runs its own copy.
 --
 -- Rules for changing this file:
---   * Raise VERSION whenever behaviour changes.
+--   * Raise VERSION whenever behavior changes.
 --   * State lives in tables that a newer copy takes over (lib.state); a
 --     newer copy replaces the functions but keeps the state.
 --   * Anything hooked once (hooksecurefunc, events) is hooked through a

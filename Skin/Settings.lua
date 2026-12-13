@@ -4,7 +4,7 @@
 --
 -- Pick a skin, or change a color and be on your own. The rows are built
 -- from Theme.colors rather than written out, so a color added to the
--- theme turns up here on its own - labelled if Skins.lua has a label for
+-- theme turns up here on its own - labeled if Skins.lua has a label for
 -- it, under its own name if not.
 ---------------------------------------------------------------------------
 
@@ -47,10 +47,10 @@ end
 ---------------------------------------------------------------------------
 
 local function RolesByGroup()
-    local labelled, byGroup = {}, {}
+    local labeled, byGroup = {}, {}
 
     for _, role in ipairs(Skin.COLOR_ROLES) do
-        labelled[role.key] = true
+        labeled[role.key] = true
         byGroup[role.group] = byGroup[role.group] or {}
         table.insert(byGroup[role.group], role)
     end
@@ -60,7 +60,7 @@ local function RolesByGroup()
     -- under its own name.
     local unlabelled = {}
     for key, color in pairs(Theme.colors) do
-        if type(color) == "table" and not labelled[key] then
+        if type(color) == "table" and not labeled[key] then
             unlabelled[#unlabelled + 1] = { key = key, label = key, group = "other" }
         end
     end

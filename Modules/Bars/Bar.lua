@@ -457,7 +457,7 @@ function Bar:RegisterEditMode(frame, barData)
                   Bar:UpdateButtonVisibility(frame)
               end },
             { type = "checkbox", key = "background", label = "Background Panel", section = "Appearance",
-              desc = "Draws the suite's panel behind this bar, the same one the flyout wears.",
+              desc = "Draws a dark panel behind this bar, the same one the flyout wears.",
               get = function() return Bars.GetBarSetting(bd, "background") == true end,
               set = function(v)
                   bd.background = v

@@ -56,12 +56,12 @@ local Theme = Skin.Theme
 --
 -- What each color is for, in the order the editor shows them. This drives
 -- the Skin tab only: applying a skin walks the theme itself, so a color
--- added to Theme.colors is skinnable the moment it exists, labelled here
+-- added to Theme.colors is skinnable the moment it exists, labeled here
 -- or not.
 ---------------------------------------------------------------------------
 
 Skin.COLOR_GROUPS = {
-    { key = "metal",    label = "Metal",    desc = "The gold edge the suite is built in: headings, borders and rules." },
+    { key = "metal",    label = "Metal",    desc = "The gold edge: headings, borders and rules." },
     { key = "surface",  label = "Surfaces", desc = "What panels, cards and rows are filled with." },
     { key = "text",     label = "Text" },
     { key = "reading",  label = "Readings", desc = "Colors that mean something. Green is finished, amber is running out - everywhere in the addon, so they are worth keeping apart." },
@@ -76,7 +76,7 @@ Skin.COLOR_ROLES = {
     { key = "divider",   group = "metal",   label = "Divider",        desc = "The rule under a heading." },
     { key = "edge",      group = "metal",   label = "Inner edge",     desc = "One-pixel borders inside a panel." },
 
-    { key = "bg",        group = "surface", label = "Panel",          desc = "Panel and toast interiors. The alpha here is what makes the suite see-through.", hasAlpha = true },
+    { key = "bg",        group = "surface", label = "Panel",          desc = "Panel and toast interiors. The alpha here is what makes BazBars see-through.", hasAlpha = true },
     { key = "bgRaised",  group = "surface", label = "Card",           desc = "Cards and rows sitting on a panel.", hasAlpha = true },
     { key = "bgHover",   group = "surface", label = "Hovered",        desc = "A row under the mouse.", hasAlpha = true },
 
@@ -169,7 +169,7 @@ local BUILT_IN = {
     id     = "bazui",
     name   = "BazBars",
     author = "Baz4k",
-    desc   = "The suite's own look: warm dark panels behind a gold edge.",
+    desc   = "BazBars' own look: warm dark panels behind a gold edge.",
     colors = CopyPalette(Theme.colors),
     border = CopyBorder(Theme.border),
     fill   = Skin.DEFAULT_FILL,
@@ -611,7 +611,7 @@ function Skin.Import(encoded)
     wipe(custom.colors)
     for role, color in pairs(palette) do custom.colors[role] = color end
 
-    -- An older string, from before borders travelled, has no border key
+    -- An older string, from before borders traveled, has no border key
     -- at all. That is not the same as one that means "no border", so it
     -- keeps the one already on.
     if data.border ~= nil then

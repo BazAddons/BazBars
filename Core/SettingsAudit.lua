@@ -226,7 +226,7 @@ local function Describe(value)
     local kind = type(value)
     if kind == "table" then
         -- Positions and colors are the tables that matter here, and
-        -- they are small and flat. Anything larger is summarised.
+        -- they are small and flat. Anything larger is summarized.
         local parts, count = {}, 0
         for k, v in pairs(value) do
             count = count + 1

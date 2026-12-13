@@ -209,7 +209,7 @@ end
 -- Spawns a Frame using Blizzard's PortraitFrameFlatTemplate - the same
 -- gold-ornate-bordered window with a portrait circle in the top-left
 -- corner that the combined bag, character pane, and most major
--- Blizzard panels use. Centralised here so any Baz addon wanting a
+-- Blizzard panels use. Centralized here so any Baz addon wanting a
 -- Blizzard-styled window gets:
 --
 --   * Title bar with portrait icon + close button
@@ -335,7 +335,7 @@ function BazBars:CreatePortraitWindow(globalName, opts)
     -- A window is not always built at a tidy moment. The bag panel is
     -- made from whichever bag event arrives first, which can be before
     -- its module has been given its database - and GetSetting on a module
-    -- without one answers nil, so the window centres itself and the saved
+    -- without one answers nil, so the window centers itself and the saved
     -- position is never read. It looked exactly like a position that was
     -- not being saved, and it hid behind the client's own saved variables
     -- bug for as long as nothing was saved at all.

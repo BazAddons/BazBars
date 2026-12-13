@@ -75,7 +75,7 @@ end
 -- SecureActionButton. Going through /cast unifies the dispatch so
 -- regular spells AND profession opens work equally well, and we
 -- don't need a per-profession detection heuristic that has to keep
--- up with localised spell names, profession specialisations, etc.
+-- up with localized spell names, profession specializations, etc.
 --
 -- Self-cast (right-click on player) uses [@player] in the macro
 -- conditional, which is the macro-path equivalent of the unit2=

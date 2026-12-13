@@ -418,7 +418,7 @@ function addon:Layout()
         -- yanked the frame back out from under a drag in progress. Dragging
         -- it upward felt like the screen was fighting you, because it was.
         --
-        -- A floating widget is anchored by its own centre and does not care
+        -- A floating widget is anchored by its own center and does not care
         -- what size it is; nothing needs re-laying out. A docked one shares
         -- a row with its neighbours and does.
         if not widget._floating then

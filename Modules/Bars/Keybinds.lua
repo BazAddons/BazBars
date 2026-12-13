@@ -300,7 +300,7 @@ local function CreateKeybindFrame()
     defaultsBtn:SetText("Reset To Default")
     defaultsBtn:SetScript("OnClick", function()
         -- Clearing every keybind is destructive - one click and a player's
-        -- entire personalised binding setup is gone with no undo. Gate
+        -- entire personalized binding setup is gone with no undo. Gate
         -- behind a confirm so an accidental click on the wrong button
         -- doesn't wipe the whole table.
         if BazBars.Confirm then

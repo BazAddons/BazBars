@@ -973,8 +973,8 @@ function Theme.SetButtonFont(button, blizzardName, color)
     local face = Theme.TintedFontObject(blizzardName, color)
     if not face then return end
 
-    local greyName = DisabledSibling(blizzardName)
-    local gray = greyName and Theme.FontObject(greyName) or face
+    local grayName = DisabledSibling(blizzardName)
+    local gray = grayName and Theme.FontObject(grayName) or face
 
     button:SetNormalFontObject(face)
     button:SetHighlightFontObject(face)
@@ -1373,7 +1373,7 @@ function Theme.CreateStatBar(parent, opts)
     -- A stat bar fills a space in a card, so the width it was given is
     -- the box rather than the fill.
     bar:SetOuterSize(opts.width or 100, height)
-    -- A labelled bar reserves a band above the fill for its two captions.
+    -- A labeled bar reserves a band above the fill for its two captions.
     -- Twenty rather than sixteen, because sixteen left the text sitting on
     -- the fill with nothing between them.
     local LABEL_BAND  = 20
