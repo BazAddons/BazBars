@@ -7,7 +7,13 @@ local Library = { version = 1 }
 if private then private.BazSettings = Library end
 local function DefaultTheme(options)
 local Theme = {}
-local BazUIDB = options.fontSettings or {}
+-- The saved font choices: a table, or a function that returns one (for
+-- saved variables that do not exist yet when the theme is made).
+local function FontSettings()
+    local settings = options.fontSettings
+    if type(settings) == "function" then settings = settings() end
+    return settings
+end
 local function ReadFontValue(fn, fallback)
     local ok, value = pcall(fn)
     if ok and not (issecretvalue and issecretvalue(value)) then return value end
@@ -237,8 +243,9 @@ end
 -- game's font. That answer is still honored for anyone who set it, so
 -- an existing profile opens on the face it has always had.
 local function ChosenKey()
-    if BazUIDB and BazUIDB.fontFace then return BazUIDB.fontFace end
-    if BazUIDB and BazUIDB.useFont == false then return "game" end
+    local settings = FontSettings()
+    if settings and settings.fontFace then return settings.fontFace end
+    if settings and settings.useFont == false then return "game" end
     return "baz"
 end
 
@@ -401,7 +408,8 @@ end
 
 -- The switch. On unless it is turned off, like the face itself.
 function Theme.IsFontFallbackEnabled()
-    return not BazUIDB or BazUIDB.fontFallback ~= false
+    local settings = FontSettings()
+    return not settings or settings.fontFallback ~= false
 end
 
 ---------------------------------------------------------------------------
@@ -854,6 +862,11 @@ function Theme.SetDropdownText(button, text)
 end
 return Theme
 end
+
+-- A theme of the addon's own, to build on: BazBars adds its rings, round
+-- buttons and bar chrome to one, then hands it back to Install.
+--   options.addonName, options.fontSettings (table or function)
+function Library.NewTheme(options) return DefaultTheme(options) end
 
 function Library:Install(host, options)
     assert(host and options and options.addonName, "BazSettings requires an addon host and name")

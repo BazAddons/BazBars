@@ -32,6 +32,7 @@ Core\ButtonGlow.lua
 Core\EditMode.lua
 Core\Serialization.lua
 Core\Widgets.lua
+Libs\BazSettings.lua
 Skin\Skin.lua
 Skin\Theme.lua
 Skin\Fills.lua
@@ -40,7 +41,6 @@ Skin\Settings.lua
 Core\StatusBar.lua
 Core\Dock.lua
 Core\DockMover.lua
-Libs\BazSettings.lua
 SettingsLibrary.lua
 Core\SideTabs.lua
 Core\CopyDialog.lua
