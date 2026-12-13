@@ -209,6 +209,28 @@ function Theme.FontFaces()
     return faceList
 end
 
+-- The choices for a font drop-down: the game's own plus every face above
+-- (DorisPP only where it has the letters).
+--   opts.gameLabel    the game font's label (default "Game default")
+--   opts.prefix       put before each face's key, e.g. "face:"
+--   opts.sharedMedia  also list LibSharedMedia fonts, keyed "lsm:<name>"
+function Theme.FontChoices(opts)
+    opts = opts or {}
+    local prefix = opts.prefix or ""
+    local values = { game = opts.gameLabel or "Game default" }
+    for _, face in ipairs(Theme.FontFaces()) do
+        values[prefix .. face.key] = face.key == "baz" and "DorisPP" or face.label
+    end
+    local media = opts.sharedMedia and LibStub and LibStub("LibSharedMedia-3.0", true)
+    if media then
+        for _, name in ipairs(media:List("font") or {}) do
+            -- DorisPP is already listed, from this addon's own copy.
+            if not name:lower():find("dorispp", 1, true) then values["lsm:" .. name] = name end
+        end
+    end
+    return values
+end
+
 -- Which face is wanted, as a key into the list above.
 --
 -- Before the list there was a tick box, and unticking it meant the
