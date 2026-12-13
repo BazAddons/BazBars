@@ -72,6 +72,7 @@ Modules\MicroMenu\Core.lua
 Modules\MicroMenu\Bar.lua
 Modules\MicroMenu\Settings.lua
 Libs\BazLauncher.lua
+Libs\BazShared.lua
 Launcher.lua
 BarHost.lua
 SharedMedia.lua

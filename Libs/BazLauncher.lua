@@ -1,4 +1,6 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
+-- Part of BazLib (github.com/BazAddons/BazLib). Edit it there, then run
+-- sync.py to copy it into each addon; never edit an addon's copy.
 -- Embedded separately by each addon. Buttons reuse BazUI's minimap artwork,
 -- dragging and callbacks; this controller chooses where the launcher lives.
 local _, private = ...

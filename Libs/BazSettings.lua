@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
--- Generated from BazUI's settings implementation. Edit its sources, not this file.
+-- Part of BazLib (github.com/BazAddons/BazLib). Edit it there, then run
+-- sync.py to copy it into each addon; never edit an addon's copy.
 -- A private, versioned copy per addon: no global singleton or required addon.
 local _, private = ...
 local Library = { version = 1 }
