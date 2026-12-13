@@ -317,13 +317,8 @@ local function GetGeneralOptionsTable(advanced)
             set = function(_, value) BazBarsStandaloneDB.snapping = value end }
         args.fontFace = { order = 5, type = "select", name = "Interface font",
             desc = "Font for Bars text. Place Custom.ttf in the addon's Fonts folder and restart WoW to offer your own font.",
-            values = function()
-                local values = {}
-                for _, face in ipairs(BazBars.Skin.Theme.FontFaces()) do
-                    values[face.key] = face.key == "baz" and "BazBars DorisPP" or face.label
-                end
-                return values
-            end,
+            values = function() return BazBars.Skin.Theme.FontChoices() end,
+            sorting = function() return BazBars.Skin.Theme.FontOrder() end,
             get = function() return BazBarsStandaloneDB.fontFace or (BazBarsStandaloneDB.useFont == false and "game") or "baz" end,
             set = function(_, value)
                 BazBarsStandaloneDB.fontFace = value
