@@ -1,3 +1,9 @@
+# 069 — Settings and look, kept in step
+
+- The minimap button can now be dragged around the minimap or moved into the addon compartment. Left-click settings, right-click new bar and middle-click Edit Mode stay, and its position is kept.
+- The interface font list is sorted, with the game's font first.
+- Tidier wording throughout settings and messages.
+
 # 068 — First-install layout and flyouts
 
 - New installations start with a 16-slot main bar, a six-column, two-row bar above it, and a single hover slot at the upper left.
