@@ -1285,7 +1285,8 @@ function Theme.ApplyMenuChrome(menu)
 
     chrome:SetFrameLevel(math.max(0, menu:GetFrameLevel() - 1))
     chrome:Show()
-    Theme.ApplyDialog(chrome)
+    -- Cut corners, like the bars and the dialogs.
+    Theme.ApplyDialog(chrome, nil, nil, 6)
 
     -- After the menu has laid itself out, since that is when its buttons
     -- have their text. Re-done on every open rather than once, because a

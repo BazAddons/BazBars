@@ -26,12 +26,41 @@
 --   launcher:RefreshTooltip()               -- rebuild the tooltip now, if it's showing
 --   launcher:AddToSettings(spec)            -- the "Settings launcher" choice
 --   launcher:Initialize()                   -- once saved variables are loaded
+--   private.BazLauncher.Ring(frame, size)   -- the button's round frame, for
+--                                           -- anything else round
 local _, private = ...
 private.BazLauncher = {}
 
 local BUTTON_SIZE = 31
 local RADIUS_OFFSET = 10
 local DEFAULT_ANGLE = 215
+
+-- The minimap button's round frame: a dark disc, a round picture and the
+-- game's gold tracking border, sized for a button of `size` (31, the
+-- minimap button's own, by default) and centered on `parent`. Anything
+-- round that should look like a minimap button can wear it.
+-- Returns { bg, icon, border }; put the picture in icon.
+function private.BazLauncher.Ring(parent, size)
+    local scale = (size or BUTTON_SIZE) / BUTTON_SIZE
+    local ring = {}
+    ring.bg = parent:CreateTexture(nil, "BACKGROUND")
+    ring.bg:SetSize(24 * scale, 24 * scale)
+    ring.bg:SetPoint("CENTER")
+    ring.bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    ring.bg:SetVertexColor(0.1, 0.1, 0.15, 0.8)
+    ring.icon = parent:CreateTexture(nil, "ARTWORK")
+    ring.icon:SetSize(20 * scale, 20 * scale)
+    ring.icon:SetPoint("CENTER")
+    ring.icon:SetMask("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+    -- The border's ring sits in the top-left of its art, so it's placed
+    -- from the button's top-left corner.
+    local half = (size or BUTTON_SIZE) / 2
+    ring.border = parent:CreateTexture(nil, "OVERLAY")
+    ring.border:SetSize(50 * scale, 50 * scale)
+    ring.border:SetPoint("TOPLEFT", parent, "CENTER", -half, half)
+    ring.border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    return ring
+end
 
 -- The round minimap button.
 local function CreateButton(launcher)
@@ -42,23 +71,8 @@ local function CreateButton(launcher)
     btn:SetFrameLevel(8)
     btn:SetClampedToScreen(true)
 
-    local bg = btn:CreateTexture(nil, "BACKGROUND")
-    bg:SetSize(24, 24)
-    bg:SetPoint("CENTER")
-    bg:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
-    bg:SetVertexColor(0.1, 0.1, 0.15, 0.8)
-
-    local icon = btn:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(20, 20)
-    icon:SetPoint("CENTER")
-    icon:SetTexture(options.icon)
-    icon:SetMask("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
-    btn.Icon = icon
-
-    local border = btn:CreateTexture(nil, "OVERLAY")
-    border:SetSize(50, 50)
-    border:SetPoint("TOPLEFT")
-    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    btn.Icon = private.BazLauncher.Ring(btn).icon
+    btn.Icon:SetTexture(options.icon)
 
     local highlight = btn:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetSize(BUTTON_SIZE, BUTTON_SIZE)

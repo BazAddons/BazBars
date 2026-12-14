@@ -1,6 +1,10 @@
 -- SPDX-License-Identifier: GPL-2.0-or-later
 ---------------------------------------------------------------------------
--- BazBars Bars User Manual
+-- BazBars User Manual
+--
+-- One guide per tab: Getting Started (the addon as a whole), then the
+-- action bars, Bag Bar, Micro Menu and XP Bar. Setting names here must
+-- match the labels on screen exactly.
 ---------------------------------------------------------------------------
 
 if not BazBars or not BazBars.RegisterUserGuide then return end
@@ -12,6 +16,197 @@ if not BazBars or not BazBars.RegisterUserGuide then return end
 -- reader trusts without reading. Words until there are shots of this
 -- client to put back.
 
+---------------------------------------------------------------------------
+-- Getting Started (registered under the addon's own name, so it is the
+-- first tab)
+---------------------------------------------------------------------------
+
+BazBars:RegisterUserGuide("BazBars", {
+    title = "Getting Started",
+    intro = "Action bars you build yourself, plus a movable bag bar, micro menu and XP bar. Nothing else to install.",
+
+    pages = {
+        {
+            title = "Your first login",
+            blocks = {
+                { type = "paragraph", text = "A fresh install sets up a starting layout for you:" },
+                { type = "list", items = {
+                    "A 16-slot main bar at the bottom center, with a two-row bar of six above it.",
+                    "A single slot at the top left that stays hidden until you point at it.",
+                    "The XP bar just under the main bar. Its text shows when you hover over it.",
+                    "The micro menu at the top center. It also appears when you hover.",
+                    "Blizzard's action bars and bag bar are hidden.",
+                } },
+                { type = "note", style = "tip", text = "The new bars start empty. To fill them from your spellbook, use **Fill empty slots** on the **Bars > Advanced** tab." },
+                { type = "paragraph", text = "If you used BazBars before, your old layout is kept where it can be. Older formats that can't be read are left untouched in your saved variables." },
+            },
+        },
+
+        {
+            title = "Where the settings are",
+            blocks = {
+                { type = "paragraph", text = "BazBars has three entries in the game's AddOns settings:" },
+                { type = "table", columns = { "Entry", "Tabs" }, rows = {
+                    { "BazBars", "**General**, **Profiles** and **Skin**: things for the whole addon." },
+                    { "Bars", "**General** and **Advanced** for action bars, plus **Micro Menu**, **XP Bar** and **Bag Bar**." },
+                    { "User Manual", "This manual, one tab per part." },
+                } },
+                { type = "h3", text = "BazBars > General" },
+                { type = "table", columns = { "Setting", "What it does" }, rows = {
+                    { "Edit bars", "Opens BazBars Edit Mode." },
+                    { "Settings launcher", "Where settings open from: **Minimap button**, **Addon compartment menu**, or **Off**." },
+                    { "Snap bars together", "Lets bars dock to each other's edges in BazBars Edit Mode." },
+                    { "Interface font", "The font BazBars uses for its text. Reload to update text already on screen." },
+                    { "Bar settings", "Jumps to the Bars entry." },
+                } },
+                { type = "note", style = "tip", text = "Want your own font? Put a file named **Custom.ttf** in the BazBars **Fonts** folder and restart the game. It then shows up in Interface font." },
+            },
+        },
+
+        {
+            title = "The launcher",
+            blocks = {
+                { type = "paragraph", text = "The launcher is the BazBars button on the minimap or in the addon compartment menu. New installs use the compartment menu. On clients without one, that choice uses the minimap button instead." },
+                { type = "table", columns = { "Click", "What it does" }, rows = {
+                    { "Left-click", "Opens settings." },
+                    { "Right-click", "Makes a new action bar." },
+                    { "Middle-click", "Opens BazBars Edit Mode." },
+                } },
+                { type = "paragraph", text = "Drag the minimap button to move it around the minimap. It remembers where you put it." },
+                { type = "note", style = "info", text = "With the launcher set to **Off**, **/bb** still opens settings." },
+            },
+        },
+
+        {
+            title = "BazBars Edit Mode",
+            blocks = {
+                { type = "paragraph", text = "Everything BazBars puts on screen is moved and set up here. It's separate from Blizzard's own Edit Mode." },
+                { type = "list", items = {
+                    "Type **/bb edit**.",
+                    "Or choose **BazBars Edit** in the game menu (Escape), just under Blizzard's Edit Mode.",
+                    "Or middle-click the launcher.",
+                } },
+                { type = "h3", text = "The panel" },
+                { type = "table", columns = { "Part", "What it does" }, rows = {
+                    { "Layout", "Switches profile, which rearranges the screen. **New** makes a new layout, and the menu can rename the current one." },
+                    { "Grid", "Shows a grid and snaps bars to it. The slider sets its spacing." },
+                    { "Create", "Adds an action bar, or brings back the Bag Bar, Micro Menu or XP Bar." },
+                    { "Done", "Leaves Edit Mode." },
+                } },
+                { type = "h3", text = "Working with a bar" },
+                { type = "list", items = {
+                    "Click anything highlighted, or pick it from the list, to select it. Its settings fill the panel.",
+                    "Click it again, or press Escape, to deselect it. Escape with nothing selected leaves Edit Mode.",
+                    "Drag to move. The **Nudge** arrows move it one pixel at a time.",
+                    "Settings are grouped into sections that fold away with the round button.",
+                    "The two small buttons at the top of the panel pin it to one side, or swap it to the other side.",
+                } },
+                { type = "note", style = "warning", text = "Edit Mode can't open in combat, and bars can't be created mid-fight." },
+            },
+        },
+
+        {
+            title = "Docking bars together",
+            blocks = {
+                { type = "paragraph", text = "Any two BazBars bars can dock: action bars, the Bag Bar, Micro Menu and XP Bar. A docked bar follows the one it's attached to." },
+                { type = "list", items = {
+                    "In BazBars Edit Mode, drag a bar near another bar's edge.",
+                    "Let go when the green landing line appears.",
+                    "Hold **Alt** while dragging to place it freely instead.",
+                } },
+                { type = "table", columns = { "Setting", "What it does" }, rows = {
+                    { "Dock Gap", "The space between the two bars." },
+                    { "Match Parent Width", "Stretches a bar docked above or below to the same width as its parent. Button sizes don't change." },
+                    { "Undock", "Makes the bar float on its own again." },
+                } },
+                { type = "paragraph", text = "Docks are saved with your profile. **Snap bars together** on BazBars > General turns docking off completely." },
+            },
+        },
+
+        {
+            title = "Profiles",
+            blocks = {
+                { type = "paragraph", text = "A profile holds your whole setup: where every bar sits, its size and settings, your keybinds, and the Bag Bar, Micro Menu and XP Bar. Manage them on **BazBars > Profiles**." },
+                { type = "note", style = "info", text = "What's in each action bar slot is saved per character. Two characters can share a profile, and each keeps its own spells on the same bars." },
+                { type = "table", columns = { "Setting", "What it does" }, rows = {
+                    { "Profile", "Which profile the page is showing. It doesn't have to be the one in use." },
+                    { "New profile", "Starts a fresh one with the shipped layout." },
+                    { "Name", "Renames it." },
+                    { "Use this profile", "Switches to it now." },
+                    { "Use for new characters", "A brand new character starts on this one." },
+                    { "Character, spec or class", "Pins the profile so it's picked for you at login. A character beats a spec, and a spec beats a class." },
+                    { "Copy another profile in", "Overwrites this profile with another one." },
+                    { "Export / Import", "Shares a whole profile as text. An import arrives as a new profile." },
+                    { "Reset to defaults", "Puts the profile back to the shipped layout." },
+                    { "Delete", "Removes it. Anything pinned to it falls back to the BazBars profile." },
+                } },
+                { type = "paragraph", text = "The profile named **BazBars** is the one everything falls back to, so it can't be renamed or deleted." },
+                { type = "paragraph", text = "You can also switch or start a layout from the **Layout** menu in BazBars Edit Mode." },
+            },
+        },
+
+        {
+            title = "Skin",
+            blocks = {
+                { type = "paragraph", text = "**BazBars > Skin** sets the colors of panels, borders and bars." },
+                { type = "list", items = {
+                    "**Skin** picks one of the shipped looks.",
+                    "**Fill** picks the texture inside bars like the XP bar.",
+                    "**Borders** are built from bands. Change their thickness and color, add more, or remove them all.",
+                    "Below that, every color can be changed one by one.",
+                    "**Export** and **Import** share a skin as text. **Reset colors** goes back to the skin's own colors.",
+                } },
+                { type = "note", style = "info", text = "Changing any color puts you on your own custom skin. The shipped skins are never overwritten. Some colors only update after a reload." },
+            },
+        },
+
+        {
+            title = "Error reports",
+            blocks = {
+                { type = "paragraph", text = "BazBars keeps a record of any Lua errors it runs into, so you can send them in with a bug report. Include your game version too." },
+                { type = "table", columns = { "Command", "What it does" }, rows = {
+                    { "/bb errors", "Opens the report window. Use **Copy all** to grab everything at once." },
+                    { "/bb errors <number>", "Opens one report." },
+                    { "/bb errors status", "Says how many reports are kept." },
+                    { "/bb errors clear", "Deletes them all." },
+                } },
+                { type = "note", style = "tip", text = "If you use BugGrabber, BazBars reads errors from it instead of catching them twice." },
+            },
+        },
+
+        {
+            title = "Slash commands",
+            blocks = {
+                { type = "paragraph", text = "**/bb** and **/bazbars** are the same, and both take every command below." },
+                { type = "table", columns = { "Command", "What it does" }, rows = {
+                    { "/bb", "Opens settings." },
+                    { "/bb help", "Lists every command in chat." },
+                    { "/bb edit", "Opens or closes BazBars Edit Mode." },
+                    { "/bb profiles", "Opens the Profiles tab." },
+                    { "/bb bags", "Opens the Bag Bar settings." },
+                    { "/bb micro", "Opens the Micro Menu settings." },
+                    { "/bb xp", "Opens the XP Bar settings." },
+                    { "/bb errors", "Opens error reports." },
+                    { "/bb create [cols] [rows]", "Makes an action bar. Six across and one down if you leave out the size." },
+                    { "/bb delete <id>", "Deletes an action bar. **remove** works too." },
+                    { "/bb duplicate <id>", "Copies a bar with everything on it. **dup** and **copy** work too." },
+                    { "/bb export <id>", "Shows a bar as a string you can share." },
+                    { "/bb import [string]", "Imports a bar. With no string, opens a box to paste into." },
+                    { "/bb scale <id> <value>", "Sets a bar's icon size. **1** is normal, **1.5** is half again as big." },
+                    { "/bb padding <id> <pixels>", "Sets the gap between a bar's buttons. **spacing** works too." },
+                    { "/bb reset", "Removes every action bar in this profile, then asks to reload." },
+                } },
+                { type = "paragraph", text = "A bar's id is the number in its name, like the 3 in Bar 3." },
+                { type = "note", style = "warning", text = "If another addon also runs action bars and uses /bb, turn off its bars and micro menu and reload. Otherwise the two fight over /bb and over Blizzard's bars." },
+            },
+        },
+    },
+})
+
+---------------------------------------------------------------------------
+-- Action bars
+---------------------------------------------------------------------------
+
 BazBars:RegisterUserGuide("Bars", {
     title = "Bars",
     intro = "Action bars you build yourself, holding anything you can pick "
@@ -21,17 +216,17 @@ BazBars:RegisterUserGuide("Bars", {
         {
             title = "What it does",
             blocks = {
-                { type = "paragraph", text = "These bars sit alongside the game's own rather than replacing them, and they do not use the 120 action slots the game gives you. The same spell can be on a default bar and on one of these at the same time; you never have to move something to make room." },
+                { type = "paragraph", text = "These bars don't use the game's 120 action slots. The same spell can be on a Blizzard bar and on one of these at once, so you never have to move something to make room." },
                 { type = "list", items = {
-                    "|cffffd700As many bars as you want|r, each up to 24 by 24 - 576 buttons on a single bar, if you want one that size.",
-                    "|cffffd700The game's own look|r - the same art, cooldown sweeps, proc glows and range tinting.",
-                    "|cffffd700Quick Keybind|r: hover a button, press a key, done.",
-                    "|cffffd700Macro text per button|r, with #showtooltip.",
-                    "|cffffd700Flyouts|r - one slot holding a group of actions.",
-                    "|cffffd700Import and export|r a bar as a string you can share.",
-                    "|cffffd700Masque|r skinning per bar, if you have Masque.",
+                    "**As many bars as you want**, each up to 24 by 24.",
+                    "**The game's own look**: cooldown sweeps, proc glows and range tinting.",
+                    "**Quick Keybind**: hover a button, press a key, done.",
+                    "**Macro text per button**, with #showtooltip.",
+                    "**Flyouts**: one slot holding a group of actions.",
+                    "**Import and export** a bar as a string you can share.",
+                    "**Masque** skinning per bar, if you have Masque.",
                 } },
-                { type = "note", text = "|cffffd700Open it with|r /bb or /bazbars, or Options > AddOns > BazBars > Bars." },
+                { type = "note", style = "tip", text = "Bar-wide settings are on **Bars > General** and **Bars > Advanced**. Each bar's own settings are in BazBars Edit Mode (**/bb edit**)." },
             },
         },
 
@@ -39,22 +234,20 @@ BazBars:RegisterUserGuide("Bars", {
             title = "Making a bar",
             blocks = {
                 { type = "list", items = {
-                    "Open Edit Mode.",
-                    "Click |cffffd700Create|r at the bottom of the panel and pick an action bar. Every kind of thing BazBars can make is on that one menu.",
-                    "The new bar appears in the middle of the screen.",
-                    "Drag it where you want it, then click it to open its settings.",
+                    "Open BazBars Edit Mode with **/bb edit**.",
+                    "Click **Create** at the bottom of the panel and pick **Action bar**.",
+                    "The new bar appears in the middle of the screen. Drag it where you want it.",
                 } },
-                { type = "h3", text = "Or just drop something on the screen" },
-                { type = "paragraph", text = "Drag an ability out of your spellbook and let go anywhere on the world: a bar appears there holding it. A ghost slot shows you where the button is going to land while you are still holding it, and where it shows is where it lands." },
+                { type = "paragraph", text = "Other ways: **/bb create 6 2** makes a bar six across and two down, and right-clicking the launcher makes one too." },
+                { type = "h3", text = "Or drop something on the screen" },
+                { type = "paragraph", text = "Turn on **Drop on the world to make a bar** on Bars > General. Then drag a spell out of your spellbook and let go anywhere: a bar appears there holding it." },
                 { type = "list", items = {
-                    "Drop it beside a bar you already have and it |cffffd700joins that bar|r rather than making a second one.",
-                    "Dropping an |cffffd700item|r on the world still destroys it, the way the game means it to. Only spells and macros make bars.",
+                    "Spells, macros, mounts, equipment sets and flyouts all work this way.",
+                    "Drop it beside a bar you already have and it **joins that bar** instead. A ghost slot shows where it will land.",
+                    "Items are left alone. Dropping an item on the world still asks to destroy it, as the game intends.",
                     "Pulling something off a bar and dropping it still just clears the slot.",
-                    "In combat it says so and does nothing - a bar cannot be made mid-fight.",
                 } },
-                { type = "note", text = "|cffffd700Drop on the world to make a bar|r on the General page is the switch, and it starts on." },
-                { type = "note", text = "|cffffd700/bb create|r does the same from chat, and takes a size: |cffffd700/bb create 6 2|r for six across and two down. Right-clicking the BazBars button on the minimap makes one too." },
-                { type = "paragraph", text = "Each bar is its own thing - its own size, position, arrangement and contents. Make as many as the screen will hold." },
+                { type = "note", style = "info", text = "Drop to make a bar is off until you turn it on. It does nothing in combat." },
             },
         },
 
@@ -64,32 +257,33 @@ BazBars:RegisterUserGuide("Bars", {
                 { type = "paragraph", text = "Drag almost anything onto a slot." },
                 { type = "table", columns = { "What", "Notes" }, rows = {
                     { "Spells", "From your spellbook." },
-                    { "Items", "From your bags. The button shows how many you have, and the number changes as you loot and use them." },
+                    { "Items", "From your bags. The button shows how many you have, and updates as you loot and use them." },
                     { "Macros", "From the macro window. The name shows under the icon." },
                     { "Equipment sets", "From the character pane." },
                     { "Mounts", "On clients with a mount journal, including Random Favorite Mount." },
+                    { "Flyouts", "On clients that have them, the game's own spellbook flyouts, like Mage portals." },
                 } },
-                { type = "paragraph", text = "An item button's count updates the moment your bags change - herbs and ore while you are farming, potions through a fight, reagents before you set out." },
+                { type = "paragraph", text = "Toys and battle pets can't go on these bars." },
                 { type = "h3", text = "Taking things off" },
                 { type = "list", items = {
-                    "|cffffd700Shift and drag|r a button off the bar.",
-                    "|cffffd700Shift and right-click|r opens the slot's menu, which has |cffffd700Clear button|r on it - and |cffffd700Delete this bar|r at the bottom, behind a confirm.",
+                    "**Shift and drag** a button off the bar.",
+                    "**Shift and right-click** a slot for its menu, which has **Clear button**. **Delete this bar** is at the bottom, behind a confirm.",
                 } },
-                { type = "note", text = "With the game's |cffffd700cast on key down|r switched on, a plain click-drag fires the ability before the drag has started. Shift and drag to rearrange in that case." },
-                { type = "paragraph", text = "If things come off your bars by accident, |cffffd700Drag buttons only while Shift is held|r on the General page makes a plain drag do nothing - Shift and drag still moves a button, and dropping something new onto a bar still works. A bar's own |cffffd700Lock buttons|r stops dragging on that bar entirely." },
+                { type = "note", style = "tip", text = "Losing buttons by accident? Turn on **Drag buttons only while Shift is held** on Bars > General. Or turn on a bar's own **Lock Buttons** to stop all dragging on that bar." },
             },
         },
 
         {
             title = "Filled in for you",
             blocks = {
-                { type = "paragraph", text = "A new character logs in with its abilities already placed: forms, stances, auras and stealth on the first side bar, everything else on the main one. After that:" },
-                { type = "list", items = {
-                    "A spell you learn takes the first empty slot.",
-                    "A new rank of something you already have just starts casting from the same button.",
-                    "Anything you no longer know is cleared at login and after a respec.",
+                { type = "paragraph", text = "Two optional switches on **Bars > Advanced** can place your abilities for you. Both start off." },
+                { type = "table", columns = { "Setting", "What it does" }, rows = {
+                    { "Put a new character's abilities on the bars", "On a new character's first login, forms, stances, auras and stealth go on one bar and everything else fills the rest." },
+                    { "Add newly learned spells to the first empty slot", "Each spell you learn takes the first empty slot." },
+                    { "Fill empty slots", "Places every ability you know that isn't on a bar yet, right now." },
                 } },
-                { type = "paragraph", text = "The game's stance bar is hidden, since your stances are on a bar of your own. All of that has a switch on the |cffffd700General|r page, and |cffffd700Fill empty slots|r there runs the same pass on a character that already exists." },
+                { type = "paragraph", text = "A new rank of a spell you already have just casts from the same button." },
+                { type = "note", style = "info", text = "Spells your character doesn't know are always cleared from the bars, at login and after a respec. Flyouts only lose the unknown spell, not the whole group." },
             },
         },
 
@@ -97,200 +291,294 @@ BazBars:RegisterUserGuide("Bars", {
             title = "Flyouts",
             blocks = {
                 { type = "paragraph", text = "One slot holding several actions. Left-click casts one of them; right-click opens the rest." },
-                { type = "paragraph", text = "It is for the group of things you want near at hand but not spread across six slots: portals and teleports, aspects, summons, totems, your conjured food and water. The slot shows whichever action it is set to cast, with a small arrow marking the way the grid will open." },
+                { type = "paragraph", text = "Use it for things you want close but not spread over six slots: portals, aspects, summons, totems, food and water. A small arrow shows which way the grid opens." },
                 { type = "h3", text = "Making one" },
                 { type = "list", items = {
-                    "|cffffd700Shift and right-click|r an empty slot and choose to make a flyout there.",
-                    "The grid opens at once - drag spells, items or macros into its squares.",
-                    "|cffffd700Right-click|r the slot any time to open or close it.",
+                    "**Shift and right-click** an empty slot and choose **Create a flyout here**.",
+                    "The grid opens at once. Drag spells, items or macros into its squares.",
+                    "**Right-click** the slot any time to open or close it.",
                 } },
-                { type = "paragraph", text = "Anything a bar slot understands can go in a flyout. Where you drop something is where it stays, and a square left empty stays empty, so you can group things the way you think of them." },
+                { type = "paragraph", text = "Anything a bar slot takes can go in a flyout. Squares stay where you put things, and empty squares stay empty." },
                 { type = "h3", text = "What the button casts" },
                 { type = "table", columns = { "You do this", "It does this" }, rows = {
-                    { "Left-click the slot", "Casts whatever it is currently set to." },
+                    { "Left-click the slot", "Casts whatever it's set to." },
                     { "Left-click a square", "Casts that one, and the slot switches to it." },
                     { "Right-click a square", "Pins it, so the slot always casts that one." },
-                    { "Right-click it again", "Unpins, back to whatever you used last." },
+                    { "Right-click it again", "Unpins it. The slot goes back to whatever you used last." },
                     { "Drag a square out", "Takes that action off the grid." },
                 } },
                 { type = "h3", text = "Shape" },
-                { type = "paragraph", text = "|cffffd700Shift and right-click|r the slot for its menu: which way the grid opens, how many rows and columns it has, and whether the button casts the pinned action or the last one you used. The same menu clears the slot." },
-                { type = "note", text = "A flyout near the bottom of the screen wants to open upward and one near the right edge wants to open left. The arrow always shows which way it will go." },
-                { type = "paragraph", text = "A spell you no longer know is dropped from the grid and the rest is left alone, so unlearning one ability never costs you the whole arrangement. If nothing usable is left, the slot clears itself." },
+                { type = "paragraph", text = "**Shift and right-click** the slot for its menu:" },
+                { type = "list", items = {
+                    "**Opens toward**: up, down, left or right.",
+                    "**Rows** (up to 4) and **Columns** (up to 8).",
+                    "**Button casts**: the pinned action, or whatever you used last.",
+                    "**Clear button** removes the whole flyout.",
+                } },
+                { type = "note", style = "tip", text = "A flyout near the bottom of the screen works best opening up, and one near the right edge opening left." },
             },
         },
 
         {
             title = "Setting a bar up",
             blocks = {
-                { type = "paragraph", text = "In Edit Mode, click a bar to select it, then click again for its settings. The selected bar is highlighted, and everything about that one bar is on the panel that opens - the same settings as the full options page, in reach of the bar you are looking at." },
+                { type = "paragraph", text = "In BazBars Edit Mode, click a bar. Its settings fill the panel, grouped into sections." },
                 { type = "h3", text = "Layout" },
                 { type = "table", columns = { "Setting", "What it does" }, rows = {
-                    { "Name", "What the bar is called in the lists and menus." },
-                    { "Orientation", "Across or down." },
-                    { "Icons per row / Rows", "The size of the grid, up to 24 by 24." },
+                    { "Bar Name", "What the bar is called in lists and menus." },
+                    { "Orientation", "Horizontal or Vertical." },
+                    { "# of Rows / # of Icons", "The size of the grid, up to 24 by 24." },
+                    { "Icon Size", "How large the buttons are, from 50% to 250%." },
+                    { "Icon Padding", "The gap between buttons." },
+                    { "Nudge", "Moves the bar one pixel per click." },
+                    { "Match Parent Width / Dock Gap", "For docked bars. See Getting Started > Docking." },
                 } },
                 { type = "h3", text = "Appearance" },
                 { type = "table", columns = { "Setting", "What it does" }, rows = {
-                    { "Icon size", "How large the buttons are." },
-                    { "Icon padding", "The gap between them." },
-                    { "Chamfered panel corners", "Clips the background panel's four corners to match the buttons. Requires Background Panel." },
-                    { "Bar opacity", "How solid the whole bar is." },
-                    { "Mouseover fade / Faded opacity", "Fade when the pointer leaves the bar, and return to its normal opacity on hover. Set faded opacity to 0% to hide it completely. Bars stay fully visible in BazBars Edit Mode." },
-                    { "Side endcaps", "The art on each end of the bar, and whether there is any." },
-                    { "Scale endcaps with the bar's height", "Keeps the caps in proportion as the buttons grow." },
-                    { "Endcap size", "Their size, when they are not scaling themselves." },
-                    { "Endcap spacing", "Moves both endcaps equally: positive values move them farther from the bar's ends, negative values bring them inward. Zero keeps the original placement. Distances scale with the bar." },
-                    { "Endcap vertical offset", "Moves both endcaps up or down together. Positive values move up; negative values move down. Zero keeps the original height. Distances scale with the bar." },
-                } },
-                { type = "h3", text = "When it shows" },
-                { type = "paragraph", text = "These sit under Appearance on the Edit Mode panel, alongside the rest." },
-                { type = "table", columns = { "Setting", "What it does" }, rows = {
-                    { "Always Show Buttons", "Empty slots stay visible instead of disappearing." },
+                    { "Always Show Buttons", "Empty slots stay visible." },
+                    { "Background Panel", "A dark panel behind the whole bar, like a flyout's. Off by default." },
+                    { "Chamfered Panel Corners", "Clips the panel's corners to match the buttons. Needs Background Panel." },
                     { "Show Slot Art", "The frame behind each button." },
-                    { "Background Panel", "Draws BazBars's panel behind the whole bar, the same one a flyout wears. Off by default, and set per bar." },
-                    { "Mouseover Fade", "The bar fades out until your cursor is on it." },
-                    { "Bar Visible", "When the bar exists at all. Edit Mode offers a short list: always, in combat, out of combat, with a target, and while Shift is held." },
+                    { "Bar Opacity", "How solid the whole bar is." },
+                    { "Mouseover Fade", "The bar fades until your pointer is on it." },
+                    { "Faded Opacity", "How faded it gets. 0% hides it completely." },
+                    { "Side Endcaps", "None, Alliance Gryphons or Horde Wyverns on the ends." },
+                    { "Scale Endcaps with Bar Height", "Keeps the endcaps in proportion as buttons grow." },
+                    { "Endcap Size", "Their size, when they aren't scaling themselves." },
+                    { "Endcap Spacing", "Moves both endcaps out (positive) or in (negative)." },
+                    { "Endcap Vertical Offset", "Moves both endcaps up (positive) or down (negative)." },
                 } },
-                { type = "paragraph", text = "For anything past that list, pick |cffffd700Custom|r and use the |cffffd700Show When|r box underneath it. |cffffd700Anything the game's macro conditions understand works|r:" },
+                { type = "note", style = "info", text = "Bars stay fully visible in BazBars Edit Mode, even when faded or hidden, so you can always find them." },
+                { type = "h3", text = "When it shows" },
+                { type = "paragraph", text = "**Bar Visible** picks when the bar is shown: Always Visible, In Combat, Out of Combat, With Target, or While Shift is held." },
+                { type = "paragraph", text = "For anything else, pick **Custom** and type a macro condition in the **Show When** box. Anything the game's macro conditions understand works:" },
                 { type = "code", text = "[combat] show; hide" },
-                { type = "paragraph", text = "So |cffffd700[stance:1]|r, |cffffd700[group]|r, |cffffd700[mod:shift]|r, |cffffd700[stealth]|r and the rest are all available." },
+                { type = "paragraph", text = "So **[stance:1]**, **[group]**, **[mod:shift]**, **[stealth]** and the rest all work. Empty means always." },
                 { type = "h3", text = "Behavior" },
                 { type = "table", columns = { "Setting", "What it does" }, rows = {
-                    { "Lock buttons", "Nothing can be dragged off or swapped." },
-                    { "Show macro names", "Show or hide macro name text on this bar. The default for new bars does not override this choice. Macro actions and tooltips are unchanged." },
-                    { "Right-click casts on yourself", "A right-click uses a helpful spell or an item on you." },
-                    { "Click-through", "The buttons ignore the mouse entirely. Cooldowns, range tinting and glows still show - it is for a bar you watch rather than press." },
+                    { "Show Macro Names", "Macro names under their icons, on this bar." },
+                    { "Lock Buttons", "Nothing can be dragged off or swapped." },
+                    { "Right-Click Self-Cast", "Right-click uses a helpful spell or item on you." },
+                    { "Click-Through", "The buttons ignore the mouse. Cooldowns, range tinting and glows still show." },
                 } },
                 { type = "h3", text = "Actions" },
                 { type = "table", columns = { "Action", "What it does" }, rows = {
                     { "Revert Changes", "Undoes everything since you selected the bar." },
                     { "Reset Position", "Back to the middle of the screen." },
-                    { "Quick Keybind Mode", "Binding keys by hovering - see the next page." },
-                    { "BazBars Settings", "Opens the General page: what applies to every bar at once." },
-                    { "Edit Button Macrotext", "Opens a box for writing macro text onto one button of this bar. Click the button you mean, then type. |cffffd700#showtooltip SpellName|r on the first line sets the icon." },
+                    { "Quick Keybind Mode", "Bind keys by hovering. See Keybinds." },
+                    { "Edit Button Macrotext", "Write macro text onto one button. Click the button, then type. **#showtooltip SpellName** on the first line sets the icon." },
+                    { "BazBars Settings", "Opens the BazBars settings." },
                     { "Export Bar Config", "The bar as a string you can share." },
                     { "Duplicate This Bar", "A copy with every button on it." },
-                    { "Delete This Bar", "Gone, after it asks." },
+                    { "Undock", "Lets a docked bar float again." },
+                    { "Delete This Bar", "Removes the bar and its buttons, after asking." },
                 } },
-                { type = "note", text = "|cffffd700The inspector is the only place a bar is edited.|r There was a Bar Options page saying the same things, and two forms over one set of values meant whichever you did not have open was out of date. |cffffd700New bar|r is on Edit Mode's add menu; Duplicate and Delete are in the bar's own menu above." },
             },
         },
 
         {
             title = "Keybinds",
             blocks = {
-                { type = "paragraph", text = "|cffffd700Quick Keybind Mode|r is on a bar's Actions list. Turn it on, hover a button, and press the key you want on it. Escape while hovering a button clears that button's binding; Escape with nothing under the cursor leaves the mode." },
+                { type = "paragraph", text = "Pick **Quick Keybind Mode** from a bar's Actions. Hover a button and press the key you want." },
                 { type = "list", items = {
-                    "Keys and modifier combinations - Shift+E, Ctrl+1, and so on.",
-                    "Middle mouse, mouse 4 and mouse 5.",
-                    "Left and right clicks are reserved; they press the button.",
+                    "Keys with modifiers work: Shift+E, Ctrl+1 and so on.",
+                    "Middle mouse, mouse 4 and mouse 5 work too. Left and right clicks press the button.",
+                    "Escape while hovering a button clears its binding.",
+                    "Escape with nothing under the pointer, **Okay** or **Cancel** leaves the mode.",
+                    "**Reset To Default** clears every BazBars binding at once, after asking.",
                 } },
-                { type = "note", style = "warning", text = "If the key you press is already bound to something of the game's, |cffffd700that binding is taken|r and you are told in chat which one. This is what the game's own binding menu does when you rebind a key. Clearing the BazBars binding afterwards does not give the old one back - set it again in the game's Key Bindings." },
-                { type = "paragraph", text = "The dialog also carries |cffffd700Reset To Default|r, which clears every BazBars Bars binding at once and asks first. Bindings belong to your profile, so switching profile switches them." },
-                { type = "paragraph", text = "|cffffd700Show keybind text|r on the General page decides whether the key appears in the corner of the button." },
+                { type = "note", style = "warning", text = "If the key is already bound to something of the game's, **that binding is removed** and chat tells you which one. Clearing the BazBars binding later doesn't bring it back. Set it again in the game's Key Bindings." },
+                { type = "paragraph", text = "Bindings belong to your profile, so switching profile switches them. **Show keybind text** on Bars > General shows the key on the button." },
             },
         },
 
         {
             title = "Settings for every bar",
             blocks = {
-                { type = "paragraph", text = "The |cffffd700General|r page holds what applies across all bars. Settings launcher chooses Minimap button, Addon compartment menu, or Off. /bb always opens settings, even with the launcher off." },
+                { type = "paragraph", text = "**Bars > General** holds what applies to all action bars." },
                 { type = "h3", text = "Blizzard UI" },
                 { type = "table", columns = { "Setting", "What it does" }, rows = {
-                    { "Hide all Blizzard action bars", "Hides the main bar and additional bars 2-8. Existing keybindings still work. Changes made in combat apply after combat. Stance, pet and vehicle bars are separate." },
-                    { "Hide Blizzard's main action bar", "Once your own bars hold everything, the stock one is in the way." },
-                    { "Hide Blizzard action bar artwork", "Keeps the main bar's buttons and hides its frame and endcaps." },
-                    { "Hide Blizzard's bag bar", "Hides the backpack and bag slots. Bag keybindings still work." },
-                    { "Hide Blizzard's micro menu", "Hides the game panel buttons. Panel keybindings still work. Independent of the bag bar." },
-                    { "Hide Blizzard's stance bar", "On by default, since your stances are placed on a bar of your own." },
-                    { "Show Blizzard's experience bar", "And the reputation bar, each on its own switch - for people who would rather keep them than use the Unit Frames versions." },
+                    { "Blizzard action bars", "**Show all**, **Hide main bar**, or **Hide all action bars** (the main bar and bars 2 to 8). Their keybindings still work." },
+                    { "Hide main bar artwork", "Keeps Blizzard's main bar buttons and hides the gryphons and frame." },
+                    { "Hide Blizzard's stance bar", "Hides the stance and shapeshift buttons. Off by default." },
+                    { "Show Blizzard's reputation bar", "Keeps the watched reputation bar visible." },
                 } },
-                { type = "h3", text = "Buttons" },
+                { type = "paragraph", text = "Changes made in combat wait until combat ends. The bag bar, micro menu and XP bar each choose between BazBars and Blizzard on their own tabs." },
+                { type = "h3", text = "Action buttons" },
                 { type = "table", columns = { "Setting", "What it does" }, rows = {
-                    { "Tint the whole button when out of range", "Rather than just the key text." },
-                    { "Show keybind text", "The key in the corner." },
-                    { "Show macro names", "The name under the icon." },
-                    { "Drag buttons only while Shift is held", "Stops things coming off your bars by accident." },
-                    { "Show tooltips", "And where they appear, on the setting below it." },
+                    { "Tint the whole button when out of range", "Off tints only the keybind text." },
+                    { "Show keybind text", "The key in the corner of each button." },
+                    { "Show macro names on new bars", "The starting choice for new bars. Each bar has its own Show Macro Names." },
+                    { "Drag buttons only while Shift is held", "A plain drag does nothing, so nothing comes off by accident." },
+                    { "Drop on the world to make a bar", "See Making a bar." },
+                    { "Show tooltips", "Tooltips on hover." },
+                    { "Tooltip position", "Bottom right of the screen, or next to the button." },
                 } },
-                { type = "h3", text = "All bars" },
-                { type = "paragraph", text = "An override that forces one value on every bar at once. A bar's own version of that setting is grayed out while the override is on, so it is always clear which one is deciding. There are four of them: |cffffd700same icon size|r, |cffffd700same icon padding|r, |cffffd700same opacity|r and |cffffd700same slot art|r, each on every bar." },
-                { type = "note", text = "Fading until hovered, always showing buttons, and click-through are |cffffd700per bar only|r. They were overrides once and are not any more: a bar you want to fade is rarely every bar you have." },
-                { type = "h3", text = "Abilities" },
-                { type = "paragraph", text = "The switches behind |cffffd700Filled in for you|r: placing a new character's abilities, adding newly learned spells, and a button that fills empty slots on a character you already have." },
-                { type = "h3", text = "Combat" },
-                { type = "paragraph", text = "|cffffd700Cast on key down|r is the game's shared setting. BazBars buttons follow it: enabled activates on press; disabled activates on release. Changing it also affects Blizzard's bars. With it enabled, hold Shift while dragging buttons so the press does not cast before the drag starts." },
-            },
-        },
-
-        {
-            title = "Moving bars around",
-            blocks = {
-                { type = "list", items = {
-                    "Drag to move.",
-                    "Snap to the grid.",
-                    "Arrow keys nudge a pixel at a time.",
-                    "A selected bar wears the same highlight the game puts on its own frames, so a screen of mixed bars reads as one thing.",
-                } },
-                { type = "note", text = "Positions are saved in your BazBars profile. Switch profiles and every bar moves to where that profile left it." },
+                { type = "h3", text = "All action bars" },
+                { type = "paragraph", text = "Four switches force one value on every bar: **Same icon size on every bar**, **Same icon padding on every bar**, **Same opacity on every bar** and **Same slot art on every bar**. Each shows its value once turned on." },
+                { type = "note", style = "info", text = "While one is on, that setting is grayed out on each bar. Turn it off and every bar goes back to its own value." },
+                { type = "h3", text = "Advanced" },
+                { type = "paragraph", text = "**Bars > Advanced** has the switches from Filled in for you, and **Cast on key down**. That's the game's own setting, so it changes Blizzard's bars too. On means buttons fire when you press, off means when you let go." },
+                { type = "note", style = "warning", text = "With **Cast on key down** on, a plain click-drag casts before the drag starts. Hold Shift while dragging buttons." },
             },
         },
 
         {
             title = "Sharing a bar",
             blocks = {
-                { type = "paragraph", text = "A bar exports as a string carrying its whole arrangement: size, every button, every setting. Paste it back on any character to rebuild it." },
+                { type = "paragraph", text = "A bar exports as a string holding its size, buttons and settings. Paste it on any character to rebuild it." },
                 { type = "h3", text = "Out" },
                 { type = "list", items = {
-                    "Edit Mode, click the bar, Actions, |cffffd700Export Bar Config|r.",
-                    "Or |cffffd700/bb export <id>|r.",
-                    "A dialog opens with the string ready to copy.",
+                    "In BazBars Edit Mode, select the bar and pick **Export Bar Config**.",
+                    "Or type **/bb export <id>**.",
+                    "Copy the string from the box that opens.",
                 } },
                 { type = "h3", text = "In" },
                 { type = "list", items = {
-                    "|cffffd700/bb import|r opens an empty box; paste and confirm. |cffffd700/bb import <string>|r takes it straight from the command line.",
-                    "The new bar appears in the middle of the screen. Drag it where you want it.",
+                    "**/bb import** opens an empty box. Paste and click Import.",
+                    "**/bb import <string>** takes it straight from chat.",
+                    "The new bar appears in the middle of the screen.",
                 } },
-                { type = "h3", text = "Copying one you have" },
-                { type = "paragraph", text = "|cffffd700Duplicate|r copies a bar and everything on it, offset slightly so it is not sitting exactly on top of the original. It is on the Actions list and on |cffffd700/bb duplicate <id>|r." },
+                { type = "paragraph", text = "**Duplicate This Bar** or **/bb duplicate <id>** copies a bar on the spot, slightly offset from the original." },
             },
         },
 
         {
-            title = "Profiles",
-            blocks = {
-                { type = "paragraph", text = "A profile holds every bar's position, size, contents, keybinds, visibility conditions and settings, so switching profiles swaps the whole arrangement at once." },
-                { type = "paragraph", text = "|cffffd700Profiles belong to Bars|r - switching changes your action bars and their settings. Create, switch, copy and delete them on |cffffd700BazBars > Profiles|r." },
-            },
-        },
-
-        {
-            title = "Slash commands",
-            blocks = {
-                { type = "table", columns = { "Command", "What it does" }, rows = {
-                    { "/bb", "Opens the Bars settings. /bazbars is the same, and both take every subcommand." },
-                    { "/bb create [cols] [rows]", "A new bar, optionally at a size." },
-                    { "/bb delete <id>", "Deletes one." },
-                    { "/bb duplicate <id>", "Copies one with everything on it." },
-                    { "/bb export <id>", "The bar as a string." },
-                    { "/bb import", "Opens the paste box." },
-                    { "/bb scale <id> <value>", "Sets a bar's icon size." },
-                    { "/bb padding <id> <pixels>", "Sets the gap between its buttons." },
-                    { "/bb reset", "Resets every bar, and reloads." },
-                } },
-            },
-        },
-
-        {
-            title = "Things worth knowing",
+            title = "Handy tricks",
             blocks = {
                 { type = "list", items = {
-                    "|cffffd700[combat] show; hide|r in Show when gives you a bar that only exists in a fight.",
-                    "Item buttons count your bags, which makes a bar a decent readout as well as a set of buttons.",
-                    "These bars spend none of the game's 120 action slots, so whatever you had before is still where you left it.",
-                    "Click-through plus Fade until hovered makes a bar that watches rather than waits - cooldowns visible, nothing to misclick.",
+                    "**[combat] show; hide** in Show When gives you a bar that only appears in a fight.",
+                    "Item buttons count your bags, so a bar of herbs, ore or potions doubles as a readout.",
+                    "**Click-Through** plus **Mouseover Fade** makes a bar you watch rather than press.",
+                    "A one-slot bar with Faded Opacity at 0% hides a button until you go looking for it.",
                 } },
+            },
+        },
+    },
+})
+
+---------------------------------------------------------------------------
+-- Bag Bar
+---------------------------------------------------------------------------
+
+BazBars:RegisterUserGuide("BagBar", {
+    title = "Bag Bar",
+    intro = "Your backpack and bag buttons, arranged the way you like and moved anywhere.",
+
+    pages = {
+        {
+            title = "What it is",
+            blocks = {
+                { type = "paragraph", text = "These are the game's real bag buttons, so clicks, tooltips and bag keybindings all work as usual. BazBars only arranges them." },
+                { type = "paragraph", text = "Open the settings with **/bb bags**, or **Bars > Bag Bar**." },
+                { type = "table", columns = { "Bag bar", "What you get" }, rows = {
+                    { "BazBars", "A movable bar with the settings below." },
+                    { "Blizzard default", "The game's own bag bar, as it was." },
+                    { "Hidden", "No bag bar. Bag keys still open your bags." },
+                } },
+            },
+        },
+
+        {
+            title = "Settings",
+            blocks = {
+                { type = "table", columns = { "Setting", "What it does" }, rows = {
+                    { "Edit bag bar", "Opens BazBars Edit Mode with the bar selected." },
+                    { "Orientation", "Horizontal or Vertical." },
+                    { "Rows", "Wraps the buttons over up to four rows." },
+                    { "Button size / Spacing", "How big the buttons are and the gap between them." },
+                    { "Background panel", "A panel behind the bar." },
+                    { "Chamfered panel corners", "Clips the panel's corners. Needs Background panel." },
+                    { "Opacity", "How solid the bar is." },
+                    { "Mouseover fade / Faded opacity", "Fades the bar until you point at it. 0% hides it completely." },
+                    { "Backpack, Bag slot, Reagent bag, Keyring", "Show or hide each button. Only the ones your client has are listed." },
+                } },
+                { type = "note", style = "info", text = "Blizzard's own Edit Mode briefly puts the buttons back in their usual place. Close it and your BazBars layout returns." },
+            },
+        },
+    },
+})
+
+---------------------------------------------------------------------------
+-- Micro Menu
+---------------------------------------------------------------------------
+
+BazBars:RegisterUserGuide("MicroMenu", {
+    title = "Micro Menu",
+    intro = "The game's menu buttons - Character, Spellbook, Quest Log and the rest - on a bar you can move and restyle.",
+
+    pages = {
+        {
+            title = "What it is",
+            blocks = {
+                { type = "paragraph", text = "These are the game's own buttons, so tooltips, alerts and their keybindings keep working. BazBars moves and draws them." },
+                { type = "paragraph", text = "Open the settings with **/bb micro**, or **Bars > Micro Menu**." },
+                { type = "table", columns = { "Micro menu", "What you get" }, rows = {
+                    { "BazBars", "A movable bar with the settings below." },
+                    { "Blizzard default", "The game's own layout." },
+                    { "Hidden", "No micro menu. Panel keybindings still work." },
+                } },
+                { type = "note", style = "tip", text = "A new install fades the micro menu out until you hover at the top center of the screen. Turn off **Mouseover fade** to keep it in view." },
+            },
+        },
+
+        {
+            title = "Settings",
+            blocks = {
+                { type = "table", columns = { "Setting", "What it does" }, rows = {
+                    { "Edit micro menu", "Opens BazBars Edit Mode with the menu selected." },
+                    { "Orientation", "Horizontal or Vertical." },
+                    { "Rows", "Wraps the buttons over up to four rows, filled evenly." },
+                    { "Button size / Spacing", "How big the buttons are and the gap between them." },
+                    { "BazBars skin", "Round icons with BazBars borders. Off keeps Blizzard's button art." },
+                    { "Background panel", "A panel behind the menu." },
+                    { "Chamfered panel corners", "Clips the panel's corners. Needs Background panel." },
+                    { "Opacity", "How solid the menu is." },
+                    { "Mouseover fade / Faded opacity", "Fades the menu until you point at it. 0% hides it completely." },
+                    { "Button switches", "Show or hide each button. Only the buttons your client has are listed." },
+                    { "Reset position", "Back to the top center of the screen." },
+                } },
+                { type = "note", style = "info", text = "Blizzard's own Edit Mode briefly puts the buttons back in their usual place. Close it and your BazBars layout returns. Move the menu in BazBars Edit Mode." },
+            },
+        },
+    },
+})
+
+---------------------------------------------------------------------------
+-- XP Bar
+---------------------------------------------------------------------------
+
+BazBars:RegisterUserGuide("XPBar", {
+    title = "XP Bar",
+    intro = "A movable experience bar with rested XP, segments and the text you want.",
+
+    pages = {
+        {
+            title = "What it is",
+            blocks = {
+                { type = "paragraph", text = "Open the settings with **/bb xp**, or **Bars > XP Bar**." },
+                { type = "paragraph", text = "**Use BazBars XP bar** is the one switch that matters. On uses this bar. Off goes back to Blizzard's default bar, and your BazBars settings are kept for later." },
+                { type = "note", style = "info", text = "At maximum level the bar hides, unless you turn off **Hide at maximum level**. In BazBars Edit Mode it shows a preview so you can still place it." },
+            },
+        },
+
+        {
+            title = "Settings",
+            blocks = {
+                { type = "table", columns = { "Setting", "What it does" }, rows = {
+                    { "Edit XP bar", "Opens BazBars Edit Mode with the bar selected." },
+                    { "Width / Height", "The bar's size." },
+                    { "Segments", "Tick marks across the bar, up to 20. 0 means none." },
+                    { "Text", "Level, XP and percent; Percent; Current XP; Level; or Current / maximum XP." },
+                    { "Show text", "Always, On hover, or Never." },
+                    { "Show rested XP", "Shows your rested bonus ahead of the fill." },
+                    { "Chamfered corners", "Clipped corners to match the buttons." },
+                    { "Opacity", "How solid the bar is." },
+                    { "Mouseover fade / Faded opacity", "Fades the bar until you point at it. 0% hides it completely." },
+                    { "Hide at maximum level", "Hides the bar once you can't earn XP." },
+                    { "Reset position", "Back to its starting spot." },
+                } },
+                { type = "note", style = "tip", text = "Dock the XP bar under an action bar and turn on **Match Parent Width**. It then stays exactly as wide as the bar above it." },
             },
         },
     },

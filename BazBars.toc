@@ -2,18 +2,19 @@
 ## Title: BazBars
 ## Notes: Independent action bars with flyouts, keybindings, profiles and Edit Mode. Self-contained.
 ## Author: Baz4k
-## Version: 070
+## Version: 071
 ## X-License: GPL-2.0-or-later
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBars
 ## X-Curse-Project-ID: 1501110
 ## Category: Action Bars
-## SavedVariables: BazBarsStandaloneDB, BazBarsDevDB, BazBarsDB
+## SavedVariables: BazBarsStandaloneDB, BazBarsDevDB, BazBarsDB, BazErrorsDB
 ## OptionalDeps: Masque, LibSharedMedia-3.0
 ## IconTexture: 5213776
 
 Bootstrap.lua
 Core\Core.lua
+Libs\BazShared.lua
 Core\DevErrors.lua
 Core\Events.lua
 Core\Profiles.lua
@@ -70,8 +71,13 @@ Modules\Bars\UserGuide.lua
 Modules\MicroMenu\Core.lua
 Modules\MicroMenu\Bar.lua
 Modules\MicroMenu\Settings.lua
+Modules\Auras\Core.lua
+Modules\Auras\Auras.xml
+Modules\Auras\Frames.lua
+Modules\Auras\Container.lua
+Modules\Auras\Settings.lua
+Modules\Auras\UserGuide.lua
 Libs\BazLauncher.lua
-Libs\BazShared.lua
 Launcher.lua
 BarHost.lua
 SharedMedia.lua

@@ -22,7 +22,7 @@
 --     newer copy's method is the one that runs.
 ---------------------------------------------------------------------------
 local _, private = ...
-local VERSION = 1
+local VERSION = 7
 
 local lib = _G.BazLibShared
 if lib and (lib.version or 0) >= VERSION then
@@ -129,7 +129,7 @@ local function ItemLevel(link)
     return tonumber(level) or 0
 end
 
--- { level, current } when this choice beats what you wear in its slot (the
+-- { level, current } when this item beats what you wear in its slot (the
 -- weaker of two, for rings, trinkets and one-hand weapons); nil otherwise.
 -- false while the item is still loading.
 local function Upgrade(link, usable)
@@ -186,6 +186,142 @@ function Rewards:AddTooltip(button)
     if added then GameTooltip:Show() end
 end
 
+---------------------------------------------------------------------------
+-- Tooltip placement
+--
+--   lib.TooltipOwner(tip, owner[, beside])   owns the tooltip and puts it above the
+--     owner, or below when there is more room there, so it never lands on
+--     what you are pointing at. A frame near the top of the screen would
+--     otherwise have its tooltip pushed back down over it.
+---------------------------------------------------------------------------
+
+function lib.TooltipOwner(tip, owner, beside)
+    -- beside (or owner.tooltipBeside): a panel to open the tooltip next to,
+    -- on whichever side has more room, level with the owner, so a control
+    -- inside a large panel doesn't get its tooltip over the panel.
+    beside = beside or owner.tooltipBeside
+    if type(beside) == "table" and beside.GetLeft then
+        local left, right, top = beside:GetLeft(), beside:GetRight(), beside:GetTop()
+        local ownerTop = owner:GetTop()
+        if left and right and top and ownerTop then
+            local scale = beside:GetEffectiveScale() / UIParent:GetEffectiveScale()
+            local roomLeft = left * scale
+            local roomRight = UIParent:GetRight() - right * scale
+            tip:SetOwner(owner, "ANCHOR_NONE")
+            tip:ClearAllPoints()
+            if roomRight >= roomLeft then
+                tip:SetPoint("TOPLEFT", beside, "TOPRIGHT", 6, ownerTop - top)
+            else
+                tip:SetPoint("TOPRIGHT", beside, "TOPLEFT", -6, ownerTop - top)
+            end
+            return
+        end
+    end
+    local top, bottom = owner:GetTop(), owner:GetBottom()
+    local screen = UIParent:GetTop()
+    local anchor = "ANCHOR_TOP"
+    if top and bottom and screen then
+        local scale = owner:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        local above = screen - top * scale
+        local below = bottom * scale
+        if above < 150 and below > above then anchor = "ANCHOR_BOTTOM" end
+    end
+    tip:SetOwner(owner, anchor)
+end
+
+---------------------------------------------------------------------------
+-- Action button icons
+--
+--   lib.ActionIcon(parent, size)   an icon framed like an action button,
+--     the same art BazBars' buttons wear: the slot behind, the icon clipped
+--     to the frame's rounded corners, and the frame over it. Centered on
+--     parent; returns the icon texture, with .frame, .slot and .mask on it.
+--     Where the client has no action bar art, it falls back to the old
+--     quick slot ring.
+---------------------------------------------------------------------------
+
+local function HasAtlas(name)
+    return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) ~= nil
+end
+
+function lib.ActionIcon(parent, size)
+    local scale = size / 45                  -- the action button is 45 square
+    local icon = parent:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size, size)
+    icon:SetPoint("CENTER", parent, "CENTER")
+    if HasAtlas("UI-HUD-ActionBar-IconFrame") then
+        local slot = parent:CreateTexture(nil, "BACKGROUND")
+        slot:SetAtlas("UI-HUD-ActionBar-IconFrame-Background")
+        slot:SetAllPoints(icon)
+        local mask = parent:CreateMaskTexture()
+        mask:SetAtlas("UI-HUD-ActionBar-IconFrame-Mask", false, nil, nil, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        -- The mask art is 64 square with the button's 45 square window in
+        -- its middle, so it is drawn larger than the icon, as Blizzard does.
+        mask:SetSize(64 * scale, 64 * scale)
+        mask:SetPoint("CENTER", icon, "CENTER")
+        icon:AddMaskTexture(mask)
+        local frame = parent:CreateTexture(nil, "OVERLAY")
+        frame:SetAtlas("UI-HUD-ActionBar-IconFrame")
+        frame:SetSize(46 * scale, 45 * scale)
+        frame:SetPoint("TOPLEFT", icon, "TOPLEFT")
+        icon.slot, icon.mask, icon.frame = slot, mask, frame
+    else
+        icon:SetTexCoord(.08, .92, .08, .92)
+        local frame = parent:CreateTexture(nil, "OVERLAY")
+        frame:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+        frame:SetSize(size * 58 / 34, size * 58 / 34)
+        frame:SetPoint("CENTER", icon, "CENTER")
+        icon.frame = frame
+    end
+    return icon
+end
+
+---------------------------------------------------------------------------
+-- Upgrades
+--
+-- The same check and green arrow anywhere an item is shown: quest rewards
+-- above, and bag slots in BazBags.
+--
+--   lib.Upgrades.Check(link [, usable])  { level, current }, nil, or false
+--     while the item is loading. Without usable, asks the game whether
+--     you can use the item at all (armor type, class, level).
+--   lib.Upgrades.Mark(button, upgrade)   shows or hides the arrow in the
+--     button's top-right corner, with a tooltip line saying why.
+---------------------------------------------------------------------------
+
+local Upgrades = lib.Upgrades or {}
+lib.Upgrades = Upgrades
+
+function Upgrades.Check(link, usable)
+    if type(link) ~= "string" or not (C_Item and C_Item.GetItemInfo) then return nil end
+    if usable == nil then
+        local id = C_Item.GetItemInfoInstant and Readable(C_Item.GetItemInfoInstant(link))
+        if C_PlayerInfo and C_PlayerInfo.CanUseItem and id then
+            usable = Readable(C_PlayerInfo.CanUseItem(id))
+        else
+            usable = true
+        end
+    end
+    return Upgrade(link, usable)
+end
+
+local function SetUpgradeMark(button, upgrade)
+    if upgrade then
+        Corner(button, "bazUpgradeMark", "TOPRIGHT", function(mark)
+            if HasAtlas(ARROW_ATLAS) then mark:SetAtlas(ARROW_ATLAS) else mark:SetTexture("Interface\\Buttons\\UI-MicroStream-Green") end
+        end):Show()
+    elseif button.bazUpgradeMark then
+        button.bazUpgradeMark:Hide()
+    end
+end
+
+function Upgrades.Mark(button, upgrade)
+    upgrade = upgrade or nil
+    SetUpgradeMark(button, upgrade)
+    if upgrade then HookTooltip(button) end
+    button.bazUpgrade = upgrade
+end
+
 local function SetMarks(button, worth, upgrade)
     if worth then
         Corner(button, "bazWorthMark", "TOPLEFT", function(mark)
@@ -194,13 +330,7 @@ local function SetMarks(button, worth, upgrade)
     elseif button.bazWorthMark then
         button.bazWorthMark:Hide()
     end
-    if upgrade then
-        Corner(button, "bazUpgradeMark", "TOPRIGHT", function(mark)
-            if HasAtlas(ARROW_ATLAS) then mark:SetAtlas(ARROW_ATLAS) else mark:SetTexture("Interface\\Buttons\\UI-MicroStream-Green") end
-        end):Show()
-    elseif button.bazUpgradeMark then
-        button.bazUpgradeMark:Hide()
-    end
+    SetUpgradeMark(button, upgrade)
     if worth or upgrade then HookTooltip(button) end
     button.bazWorth, button.bazUpgrade = worth, upgrade or nil
 end
@@ -259,4 +389,420 @@ if not lib.state.rewardHooks then
         local waiting = rewards.waiting
         if waiting and waiting.frame:IsVisible() then rewards:Scan(waiting.frame, waiting.questLog) end
     end)
+end
+
+---------------------------------------------------------------------------
+-- Error reports
+--
+-- Catches Lua errors, actions the game blocked and Lua warnings, for every
+-- Baz addon, and keeps them across reloads, so a player can copy a report
+-- and send it in. Only the newest copy catches, so each error is recorded
+-- once however many Baz addons are installed. Nothing is caught until an
+-- addon registers.
+--
+--   lib.Errors:Register(addonName, {
+--       title = "BazChat",
+--       version = "007",                  -- or a function returning it
+--       command = "/bazchat errors",       -- named in the "error caught" note
+--       print = function(text) end,        -- how that addon prints to chat
+--       legacy = "OldSavedVariable",       -- optional: reports to take over
+--       onClear = function() end,          -- optional
+--   })
+--   lib.Errors:Command(args, addonName)    -- "", "all", a number, "clear", "status"
+--   lib.Errors:Capture(message, stack, kind, count)
+--
+-- Saved in BazErrorsDB, which every registering addon names in its TOC.
+-- Each addon's saved copy loads in turn; as each one does, its reports are
+-- merged into the one list (matched by id, so nothing is counted twice),
+-- and the list is handed back to be saved by all of them.
+---------------------------------------------------------------------------
+
+local Errors = lib.Errors or {}
+lib.Errors = Errors
+local S = lib.state.errors
+if not S then
+    S = { addons = {}, order = {}, byUID = {}, index = {}, counter = 0,
+        session = tostring(time and time() or 0), floodStart = 0, floodCount = 0,
+        lastNotice = -60, grabberSeen = setmetatable({}, { __mode = "k" }) }
+    S.db = { errors = {}, dropped = 0 }
+    lib.state.errors = S
+end
+
+local MAX_ERRORS, MAX_MESSAGE, MAX_STACK = 50, 3000, 12000
+local TEXT_FIELDS = { "message", "stack", "version", "kind", "source", "client", "build", "interface", "locale", "first", "last" }
+
+local function Text(value, limit)
+    if issecretvalue and issecretvalue(value) then return "[protected value]" end
+    if type(value) ~= "string" then
+        if type(value) == "number" or type(value) == "boolean" then value = tostring(value)
+        else value = "[unavailable]" end
+    end
+    -- Reports are plain text: UI escapes and control characters removed.
+    value = value:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        :gsub("|H.-|h(.-)|h", "%1"):gsub("|T.-|t", ""):gsub("|A.-|a", "")
+        :gsub("[%z\1-\8\11\12\14-\31]", "?")
+    if #value > limit then return value:sub(1, limit) .. "\n[truncated]" end
+    return value
+end
+Errors.Text = Text
+
+local function Stack(level)
+    return debugstack and Text(debugstack(level or 3, 40, 10), MAX_STACK) or "Stack unavailable"
+end
+
+local function Key(e)
+    return e.version .. "\n" .. e.build .. "\n" .. e.kind .. "\n" .. e.message .. "\n" .. e.stack
+end
+
+-- The addon a report is about: named in the message, or the first addon in
+-- the stack that isn't this file.
+local function Source(message, stack)
+    local source = message:match("[Aa]dd[Oo]ns[/\\]([^/\\]+)")
+    if source then return source end
+    for line in stack:gmatch("[^\n]+") do
+        if not line:find("BazShared.lua", 1, true) and not line:find("DevErrors.lua", 1, true) then
+            source = line:match("[Aa]dd[Oo]ns[/\\]([^/\\]+)")
+            if source then return source end
+        end
+    end
+    return "Unknown / game UI"
+end
+
+local function VersionOf(name)
+    local info = S.addons[name]
+    if not info then return "" end
+    local v = info.version
+    if type(v) == "function" then v = v() end
+    return v and tostring(v) or ""
+end
+
+local function Forget(entry)
+    S.index[Key(entry)] = nil
+    if entry.uid then S.byUID[entry.uid] = nil end
+end
+
+local function Remember(entry)
+    S.index[Key(entry)] = entry
+    S.byUID[entry.uid] = entry
+end
+
+local function Trim()
+    local list = S.db.errors
+    while #list > MAX_ERRORS do Forget(table.remove(list, 1)) end
+end
+
+-- A fresh report: counted onto the same one if seen before, otherwise
+-- added (at most ten new ones in five seconds, so a flood of errors can't
+-- push everything else out).
+local function Store(entry)
+    local list = S.db.errors
+    local existing = S.index[Key(entry)]
+    if existing then
+        existing.count = existing.count + entry.count
+        existing.last = entry.last
+        existing.lastSession = S.session
+        if list[#list] ~= existing then
+            for i, item in ipairs(list) do
+                if item == existing then table.remove(list, i); break end
+            end
+            list[#list + 1] = existing
+        end
+        return existing
+    end
+    local now = GetTime and GetTime() or 0
+    if now - S.floodStart >= 5 then S.floodStart, S.floodCount = now, 0 end
+    if S.floodCount >= 10 then S.db.dropped = S.db.dropped + entry.count; return end
+    S.floodCount = S.floodCount + 1
+    S.counter = S.counter + 1
+    entry.uid, entry.lastSession = S.session .. ":" .. S.counter, S.session
+    list[#list + 1] = entry
+    Remember(entry)
+    Trim()
+    return entry
+end
+
+-- A saved report from another addon's copy, or from before: the same
+-- report (by id, else by content) keeps the higher count and later time;
+-- it is never counted twice.
+local function Absorb(saved)
+    if type(saved) ~= "table" or saved == S.db then return end
+    S.db.dropped = math.max(S.db.dropped, tonumber(saved.dropped) or 0)
+    if type(saved.errors) ~= "table" then return end
+    for _, e in ipairs(saved.errors) do
+        local valid = type(e) == "table" and type(e.count) == "number" and e.count >= 1 and e.count < math.huge
+        if valid then
+            for _, field in ipairs(TEXT_FIELDS) do if type(e[field]) ~= "string" then valid = false; break end end
+        end
+        if valid then
+            e.message, e.stack = Text(e.message, MAX_MESSAGE), Text(e.stack, MAX_STACK)
+            local same = (e.uid and S.byUID[e.uid]) or S.index[Key(e)]
+            if same then
+                same.count = math.max(same.count, e.count)
+                if e.last > same.last then same.last = e.last end
+            else
+                if type(e.uid) ~= "string" then S.counter = S.counter + 1; e.uid = "old:" .. S.session .. ":" .. S.counter end
+                local list = S.db.errors
+                list[#list + 1] = e
+                Remember(e)
+            end
+        end
+    end
+    table.sort(S.db.errors, function(a, b) return a.last < b.last end)
+    Trim()
+end
+Errors.Absorb = Absorb
+
+function Errors:List() return S.db.errors end
+function Errors:Dropped() return S.db.dropped end
+
+function Errors:Notify()
+    if not S.loggedIn then return end
+    local now = GetTime and GetTime() or 0
+    if now - S.lastNotice < 30 then return end
+    S.lastNotice = now
+    local info = S.addons[S.order[1]]
+    if not info or not info.print then return end
+    C_Timer.After(0, function()
+        info.print("|cffff7777An error was caught.|r Type |cff00ff00" .. (info.command or "") .. "|r to see it and copy it.")
+    end)
+end
+
+local function Capture(message, stack, kind, count)
+    local client, build, _, interface = GetBuildInfo()
+    local now = date("%Y-%m-%d %H:%M:%S")
+    message, stack = Text(message, MAX_MESSAGE), Text(stack or "Stack unavailable", MAX_STACK)
+    local source = Source(message, stack)
+    local entry = Store({ message = message, stack = stack, kind = kind or "Lua error",
+        source = source, version = VersionOf(source), count = count or 1,
+        first = now, last = now, client = Text(client, 40), build = Text(build, 40),
+        interface = Text(interface, 40), locale = GetLocale and GetLocale() or "?" })
+    if entry then Errors:Notify() end
+    return entry
+end
+
+function Errors:Capture(message, stack, kind, count)
+    if S.busy then return end
+    S.busy = true
+    local ok, entry = pcall(Capture, message, stack, kind, count)
+    S.busy = false
+    if not ok then S.failures = (S.failures or 0) + 1; return end
+    return entry
+end
+
+function Errors:Clear()
+    S.db.errors, S.db.dropped, S.index, S.byUID = {}, 0, {}, {}
+    S.floodStart, S.floodCount, S.lastNotice = GetTime and GetTime() or 0, 0, -60
+    for _, info in pairs(S.addons) do
+        if info.onClear then pcall(info.onClear) end
+    end
+end
+
+function Errors:Format(e)
+    local version = e.version ~= "" and (" " .. e.version) or ""
+    return table.concat({ "Baz error report",
+        "Addon in report: " .. e.source .. version,
+        "Client: " .. e.client .. " (build " .. e.build .. ", interface " .. e.interface .. ")",
+        "Locale: " .. e.locale, "Type: " .. e.kind,
+        "Occurrences: " .. e.count, "First: " .. e.first, "Last: " .. e.last,
+        "", "Message:", e.message, "", "Stack:", e.stack }, "\n")
+end
+
+-- The report window: the game's own frame, the report in a box you can
+-- select from, and buttons to step through reports, copy them all or clear.
+local function Window()
+    if S.window then return S.window end
+    local frame = CreateFrame("Frame", "BazErrorsFrame", UIParent, "ButtonFrameTemplate")
+    if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(frame) end
+    frame:SetSize(900, 540)
+    frame:SetPoint("CENTER")
+    frame:SetFrameStrata("DIALOG")
+    frame:SetToplevel(true)
+    frame:EnableMouse(true)
+    frame:SetMovable(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+    if frame.SetTitle then frame:SetTitle("Baz error reports") end
+    table.insert(UISpecialFrames, "BazErrorsFrame")
+
+    frame.hint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    frame.hint:SetPoint("TOPLEFT", 16, -32)
+    frame.hint:SetText("Click in the box, Ctrl+A to select it all, then Ctrl+C to copy.")
+
+    local scroll = CreateFrame("ScrollFrame", nil, frame, "ScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 16, -54)
+    scroll:SetPoint("BOTTOMRIGHT", -32, 60)
+    local box = CreateFrame("EditBox", nil, scroll)
+    box:SetMultiLine(true)
+    box:SetAutoFocus(false)
+    box:SetFontObject(GameFontHighlightSmall)
+    box:SetWidth(840)
+    box:SetScript("OnEscapePressed", function() frame:Hide() end)
+    -- Read-only: typing puts the report back as it was.
+    box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(frame.content or "") end end)
+    scroll:SetScrollChild(box)
+    frame.scroll, frame.box = scroll, box
+
+    frame.stats = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    frame.stats:SetPoint("BOTTOMLEFT", 16, 38)
+
+    frame.buttons = {}
+    local x = -8
+    for i, text in ipairs({ "Clear", "Copy all", "Next", "Previous" }) do
+        local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+        button:SetSize(100, 22)
+        button:SetText(text)
+        button:SetPoint("BOTTOMRIGHT", x, 8)
+        x = x - 104
+        frame.buttons[text] = button
+        frame.buttons[i] = button
+    end
+    S.window = frame
+    return frame
+end
+
+function Errors:Show(selection)
+    local list = S.db.errors
+    local total = #list
+    local all = selection == "all"
+    local position = all and total or math.max(1, math.min(total, tonumber(selection) or total))
+    local content
+    if total == 0 then content = "No error reports."
+    elseif all then
+        local reports = {}
+        for _, e in ipairs(list) do reports[#reports + 1] = self:Format(e) end
+        content = table.concat(reports, "\n\n------------------------------\n\n")
+    else content = self:Format(list[position]) end
+    local frame = Window()
+    frame.content = content
+    frame.position = position
+    frame.box:SetText(content)
+    frame.box:SetCursorPosition(0)
+    frame.stats:SetText((all and (total .. " reports") or (total > 0 and ("Report " .. position .. " of " .. total) or "No reports"))
+        .. "  |  " .. S.db.dropped .. " left out by flood protection  |  Kept across reloads")
+    local b = frame.buttons
+    b.Previous:SetEnabled(total > 0 and not all and position > 1)
+    b.Next:SetEnabled(total > 0 and not all and position < total)
+    b["Copy all"]:SetEnabled(total > 0)
+    b.Clear:SetEnabled(total > 0)
+    b.Previous:SetScript("OnClick", function() lib.Errors:Show(position - 1) end)
+    b.Next:SetScript("OnClick", function() lib.Errors:Show(position + 1) end)
+    b["Copy all"]:SetScript("OnClick", function() lib.Errors:Show("all") end)
+    b.Clear:SetScript("OnClick", function() lib.Errors:Clear(); lib.Errors:Show() end)
+    frame:Show()
+    if all then frame.box:SetFocus(); frame.box:HighlightText() end
+    return frame
+end
+
+function Errors:Command(args, addonName)
+    local info = S.addons[addonName] or {}
+    local say = info.print or print
+    args = (args or ""):match("^%s*(.-)%s*$"):lower()
+    if args == "clear" then self:Clear(); say("Error reports cleared.")
+    elseif args == "status" then
+        say(("Error reports: %d kept; %d left out; caught by %s."):format(#S.db.errors,
+            S.db.dropped, S.grabber and "BugGrabber" or "the error handler"))
+    elseif args == "" or args == "all" or tonumber(args) then self:Show(args == "" and nil or args)
+    else say((info.command or "errors") .. " [all | number | clear | status]") end
+end
+
+-- BugGrabber, when it's installed, already catches errors; reports come
+-- from it instead of a second handler.
+function Errors:FromGrabber(grabber, payload)
+    local entry = payload
+    if type(payload) ~= "table" and grabber.GetErrorByID then entry = grabber:GetErrorByID(payload) end
+    if type(entry) ~= "table" or not entry.message then return end
+    local previous = S.grabberSeen[entry] or 0
+    local current = tonumber(entry.counter) or 1
+    if current <= previous then return end
+    S.grabberSeen[entry] = current
+    self:Capture(entry.message, entry.stack, "Lua error", current - previous)
+end
+
+function Errors:ConnectBugGrabber()
+    local grabber = _G.BugGrabber
+    if not grabber or S.grabber == grabber then return end
+    if grabber.setupCallbacks then pcall(grabber.setupCallbacks) end
+    local connected = false
+    if EventRegistry and grabber.GetErrorByID then
+        EventRegistry:RegisterCallback("BugGrabber.BugGrabbed", function(_, payload) lib.Errors:FromGrabber(grabber, payload) end, S)
+        connected = true
+    end
+    if grabber.RegisterCallback then
+        grabber.RegisterCallback(S, "BugGrabber_BugGrabbed", function(_, payload) lib.Errors:FromGrabber(grabber, payload) end)
+        connected = true
+    end
+    if not connected then return end
+    S.grabber = grabber
+    if grabber.GetDB and grabber.GetSessionId then
+        local session = grabber:GetSessionId()
+        for _, entry in pairs(grabber:GetDB()) do
+            if entry.session == session then self:FromGrabber(grabber, entry) end
+        end
+    end
+end
+
+function Errors:HandleError(message)
+    -- Another reporter may call this while passing an error on: never
+    -- recurse, and always pass the error on to whoever caught it before.
+    if S.busy then return end
+    if not S.grabber then self:Capture(message, Stack(3), "Lua error") end
+    local previous = S.previous
+    if previous and previous ~= S.handler then
+        S.busy = true
+        pcall(previous, message)
+        S.busy = false
+    end
+end
+
+function Errors:OnEvent(event, arg1, arg2)
+    if event == "ADDON_LOADED" then
+        local info = S.addons[arg1]
+        if info then
+            -- This addon's saved reports have just loaded: merge them in and
+            -- hand back the one list for every addon to save.
+            if _G.BazErrorsDB ~= S.db then Absorb(_G.BazErrorsDB) end
+            _G.BazErrorsDB = S.db
+            if info.legacy and type(_G[info.legacy]) == "table" then
+                Absorb(_G[info.legacy])
+                _G[info.legacy] = nil
+            end
+        end
+        self:ConnectBugGrabber()
+    elseif event == "PLAYER_LOGIN" then
+        S.loggedIn = true
+        self:ConnectBugGrabber()
+        for _, e in ipairs(S.db.errors) do
+            if e.lastSession == S.session then self:Notify(); break end
+        end
+    elseif event == "LUA_WARNING" then
+        self:Capture(Text(arg1, 100) .. ": " .. Text(arg2, MAX_MESSAGE), Stack(3), "Lua warning")
+    else
+        self:Capture(event .. ": " .. Text(arg1, 200) .. " -> " .. Text(arg2, 500), Stack(3), "Blocked action")
+    end
+end
+
+-- Catching starts with the first addon that registers, and is set up once:
+-- the handler and events look up the newest copy's methods each time.
+local function Start()
+    if S.started then return end
+    S.started = true
+    if geterrorhandler and seterrorhandler then
+        S.previous = geterrorhandler()
+        S.handler = function(message) return lib.Errors:HandleError(message) end
+        seterrorhandler(S.handler)
+    end
+    local events = CreateFrame("Frame")
+    for _, event in ipairs({ "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "LUA_WARNING", "ADDON_LOADED", "PLAYER_LOGIN" }) do
+        pcall(events.RegisterEvent, events, event)
+    end
+    events:SetScript("OnEvent", function(_, event, ...) lib.Errors:OnEvent(event, ...) end)
+    S.events = events
+    if IsLoggedIn and IsLoggedIn() then S.loggedIn = true end
+end
+
+function Errors:Register(addonName, info)
+    if not S.addons[addonName] then S.order[#S.order + 1] = addonName end
+    S.addons[addonName] = info or {}
+    Start()
 end

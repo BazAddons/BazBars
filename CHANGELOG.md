@@ -1,3 +1,9 @@
+# 071 — Aura bars
+
+- Buff and debuff bars: your buffs and debuffs, and your target's, in rows you place yourself or dock to a bar, the same way BazBars' own bars move and dock. Right-click one of your buffs to cancel it, hover for its tooltip, and see time left and stack counts. Make more rows in Edit Mode or on the Auras settings page. /bazauras opens their settings.
+- Error reports are now shared with the other Baz addons: /bb errors still shows them, in a new report window, and reports you saved before are kept.
+- The user manual covers everything BazBars does: the bag bar, micro menu, XP bar, docking, profiles and every slash command.
+
 # 070 — Round collapse buttons
 
 - Edit Mode settings sections fold with the game's round collapse button, the one its quest log uses, and it lights up when you point at it.
