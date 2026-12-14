@@ -6,6 +6,7 @@
 -- and a configurable settings popup for any registered frame.
 ---------------------------------------------------------------------------
 
+local _, private = ...
 local registeredFrames = {} -- [frame] = config
 local isEditMode = false
 local selectedFrame = nil
@@ -1037,18 +1038,13 @@ local function CreateSection(parent, label, startExpanded)
     header:SetSize(POPUP_WIDTH - 20, 24)
     header:SetPoint("TOP")
 
-    local arrowDown = header:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    arrowDown:SetPoint("LEFT", 5, 0)
-    arrowDown:SetText("|TInterface\\Buttons\\Arrow-Down-Up:14:14|t")
-    section.arrowDown = arrowDown
-
-    local arrowRight = header:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    arrowRight:SetPoint("LEFT", 5, 0)
-    arrowRight:SetText("|TInterface\\ChatFrame\\ChatFrameExpandArrow:14:14|t")
-    section.arrowRight = arrowRight
+    -- BazLib's collapse icon, the same in every addon.
+    local icon = private.BazSettings.CreateCollapseIcon(header, 14, not section.expanded)
+    icon:SetPoint("LEFT", 5, 0)
+    section.icon = icon
 
     local headerText = header:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    headerText:SetPoint("LEFT", arrowDown, "RIGHT", 4, 0)
+    headerText:SetPoint("LEFT", icon, "RIGHT", 4, 0)
     headerText:SetText(label)
     headerText:SetTextColor(1, 0.82, 0)
 
@@ -1070,8 +1066,7 @@ local function CreateSection(parent, label, startExpanded)
         self:SetPoint("TOPLEFT", self:GetParent(), "TOPLEFT", 10, yStart)
 
         if self.expanded then
-            self.arrowDown:Show()
-            self.arrowRight:Hide()
+            private.BazSettings.SetCollapseIcon(self.icon, false)
             local y = -28
             for _, child in ipairs(self.children) do
                 child:ClearAllPoints()
@@ -1083,8 +1078,7 @@ local function CreateSection(parent, label, startExpanded)
             self:SetHeight(totalHeight)
             return totalHeight
         else
-            self.arrowDown:Hide()
-            self.arrowRight:Show()
+            private.BazSettings.SetCollapseIcon(self.icon, true)
             for _, child in ipairs(self.children) do
                 child:Hide()
             end

@@ -1,3 +1,7 @@
+# 070 — Round collapse buttons
+
+- Edit Mode settings sections fold with the game's round collapse button, the one its quest log uses, and it lights up when you point at it.
+
 # 069 — Settings and look, kept in step
 
 - The minimap button can now be dragged around the minimap or moved into the addon compartment. Left-click settings, right-click new bar and middle-click Edit Mode stay, and its position is kept.

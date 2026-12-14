@@ -5,6 +5,47 @@
 local _, private = ...
 local Library = { version = 1 }
 if private then private.BazSettings = Library end
+
+---------------------------------------------------------------------------
+-- The collapse icon: one look for everything that folds, in every addon
+--
+-- The game's own round button, as its quest log headers use it. A client
+-- without that art gets the old plus and minus instead.
+--   Library.CreateCollapseIcon(parent, size, collapsed) -> texture
+--   Library.SetCollapseIcon(texture, collapsed)
+-- The icon lights up while the mouse is over parent, when parent is a
+-- button.
+---------------------------------------------------------------------------
+local COLLAPSE_EXPANDED = "common-button-collapseexpand-up"
+local COLLAPSE_COLLAPSED = "common-button-collapseexpand-down"
+local COLLAPSE_HOVER = "common-button-collapseexpand-hover"
+
+local function HasAtlas(name)
+    return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) ~= nil
+end
+
+function Library.SetCollapseIcon(texture, collapsed)
+    local atlas = collapsed and COLLAPSE_COLLAPSED or COLLAPSE_EXPANDED
+    if HasAtlas(atlas) then
+        texture:SetAtlas(atlas)
+    else
+        texture:SetTexture(collapsed and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
+    end
+end
+
+function Library.CreateCollapseIcon(parent, size, collapsed)
+    local icon = parent:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size or 16, size or 16)
+    if HasAtlas(COLLAPSE_HOVER) then
+        local glow = parent:CreateTexture(nil, "HIGHLIGHT")
+        glow:SetAtlas(COLLAPSE_HOVER)
+        glow:SetAllPoints(icon)
+        glow:SetBlendMode("ADD")
+        icon.glow = glow
+    end
+    Library.SetCollapseIcon(icon, collapsed)
+    return icon
+end
 local function DefaultTheme(options)
 local Theme = {}
 -- The saved font choices: a table, or a function that returns one (for
@@ -1865,12 +1906,8 @@ function O.RenderListRows(listContent, rows, opts)
         -- Plus/minus chevron for parent rows. Positioned a hair left
         -- of the text so it doesn't visually float away from the row.
         if isParent then
-            local arrow = row:CreateTexture(nil, "OVERLAY")
-            arrow:SetSize(14, 14)
+            local arrow = Library.CreateCollapseIcon(row, 14, not spec.expanded)
             arrow:SetPoint("LEFT", indent - 2, 0)
-            arrow:SetTexture(spec.expanded
-                and "Interface\\Buttons\\UI-MinusButton-Up"
-                or  "Interface\\Buttons\\UI-PlusButton-Up")
             indent = indent + 16
         end
 
@@ -4124,14 +4161,8 @@ local function CreateCollapsibleWidget(parent, opt, contentWidth)
     hoverBg:Hide()
 
     -- [+]/[-] icon
-    local icon = header:CreateTexture(nil, "OVERLAY")
-    icon:SetSize(14, 14)
+    local icon = Library.CreateCollapseIcon(header, 14, isCollapsed)
     icon:SetPoint("LEFT", 2, 0)
-    if isCollapsed then
-        icon:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
-    else
-        icon:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
-    end
 
     -- Title text
     local title = header:CreateFontString(nil, "OVERLAY")
@@ -4187,7 +4218,7 @@ local function CreateCollapsibleWidget(parent, opt, contentWidth)
         isCollapsed = not isCollapsed
         SaveCollapsibleState(key, isCollapsed)
         if isCollapsed then
-            icon:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
+            Library.SetCollapseIcon(icon, true)
             AnimateCollapse(body, body:GetHeight(), 0.001, body:GetAlpha(), 0, 0.18, function()
                 UpdateOuterHeight()
             end)
@@ -4199,7 +4230,7 @@ local function CreateCollapsibleWidget(parent, opt, contentWidth)
                 if tickElapsed > 0.3 then self:SetScript("OnUpdate", nil) end
             end)
         else
-            icon:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
+            Library.SetCollapseIcon(icon, false)
             AnimateCollapse(body, body:GetHeight(), bodyContentH, body:GetAlpha(), 1, 0.20, function()
                 UpdateOuterHeight()
             end)
