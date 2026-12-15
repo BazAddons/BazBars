@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Bars Quick Keybind Mode
 -- Hover a button, press a key to bind it
 

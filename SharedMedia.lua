@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Discoverable by other addons when any installed addon supplies LSM.
 local function RegisterFont()
     local media = LibStub and LibStub("LibSharedMedia-3.0", true)

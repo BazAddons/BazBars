@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Shared editor and panel behavior for managed utility bars.
 function BazBars:GetBarMode(module, hideKey)
     if self:GetModule("Bars"):GetSetting(hideKey) == true then return "hidden" end

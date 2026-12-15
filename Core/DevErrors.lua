@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Error reports. Catching and keeping them, and the report window, are
 -- BazLib's shared error reports (Libs/BazShared.lua), which every Baz addon
 -- carries: whichever copy is newest catches for all of them, so each error

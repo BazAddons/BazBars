@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazBars: Serialization Module
 -- Table serialization + Base64 encoding for import/export

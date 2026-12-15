@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Standalone host for BazUI's XP renderer and shared status bar widget.
 local bars = BazBars:GetModule("Bars")
 local xp

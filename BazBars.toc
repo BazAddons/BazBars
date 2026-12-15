@@ -3,7 +3,7 @@
 ## Notes: Independent action bars with flyouts, keybindings, profiles and Edit Mode. Self-contained.
 ## Author: Baz4k
 ## Version: 071
-## X-License: GPL-2.0-or-later
+## X-License: MIT
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBars
 ## X-Curse-Project-ID: 1501110

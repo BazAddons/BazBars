@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Part of BazLib (github.com/BazAddons/BazLib). Edit it there, then run
 -- sync.py to copy it into each addon; never edit an addon's copy.
 -- A private, versioned copy per addon: no global singleton or required addon.
@@ -996,7 +996,7 @@ end
 end
 
 do -- Core/TabStrip.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI: TabStrip
 --
@@ -1553,7 +1553,7 @@ end
 end
 
 do -- Core/Options/Constants.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: Constants & Shared Helpers
 -- Layout dimensions, fonts, colors, backdrops, and utility functions
@@ -2181,7 +2181,7 @@ end
 end
 
 do -- Core/Options/WidgetFactories.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: Widget Factories
 --
@@ -2829,7 +2829,7 @@ O.widgetFactories = {
 end
 
 do -- Core/Options/LayoutEngine.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: Layout Engine
 --
@@ -2880,7 +2880,7 @@ end
 end
 
 do -- Core/Options/ListDetail.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: Picker + form
 --
@@ -3143,7 +3143,7 @@ end
 end
 
 do -- Core/Options/PageBuilders.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: Page Builders
 --
@@ -3401,7 +3401,7 @@ end
 end
 
 do -- Core/Options/ContentFactories.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: Content Block Factories
 --
@@ -4271,7 +4271,7 @@ O.widgetFactories.collapsible = CreateCollapsibleWidget
 end
 
 do -- Core/Options/Registration.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: Registration & Blizzard Settings integration
 --
@@ -5014,7 +5014,7 @@ function BazUI:RefreshOptions(key)
     RenderPage(canvas, key)
 end
 
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Included in Registration's scope by the shared-library exporter.
 -- The fallback uses the same canvas/tabs and manual, without Blizzard Settings.
 function BazUI:GetSettingsCanvas(moduleKey)
@@ -5057,7 +5057,7 @@ end
 end
 
 do -- Core/Options/SettingsSpec.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: SettingsSpec
 --
@@ -5491,7 +5491,7 @@ end
 end
 
 do -- Core/Options/UserGuide.lua
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 ---------------------------------------------------------------------------
 -- BazUI Options: User Manual
 --

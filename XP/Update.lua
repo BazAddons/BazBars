@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Extracted from BazBars Modules/UnitFrames/UnitBars.lua.
 local addon = BazBars:GetModule("XPBar")
 local SEP = "   •   "

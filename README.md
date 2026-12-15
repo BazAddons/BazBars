@@ -74,4 +74,4 @@ and reload, or the two compete for `/bb` and Blizzard bar visibility.
 Supports Retail and Forever. Automated checks cover both client branches;
 please report in-game issues with the client version and any Lua error.
 
-Copyright (C) 2026 Baz Studios LLC. GPL-2.0-or-later; see LICENSE.
+Copyright (C) 2026 Baz Studios LLC. MIT License; see LICENSE.

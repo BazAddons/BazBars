@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Connect ordinary BazBars Edit Mode frames to BazUI's docking engine.
 local Dock = BazBars.Dock
 local entries = setmetatable({}, { __mode = "k" })

@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Bars Spell Action Handler
 -- Handles spells picked up from the spellbook, professions included -
 -- they're all just "spell" to WoW's cursor.

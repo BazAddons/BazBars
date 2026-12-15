@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Bars Actions Registry
 -- Central registry for action handlers. Each handler knows everything about
 -- one action type (spell, item, macro, mount, etc.) in a self-contained module.

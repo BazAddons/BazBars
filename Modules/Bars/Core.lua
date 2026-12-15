@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Bars Core Module
 -- Addon lifecycle, slash commands, Edit Mode integration
 -- Powered by BazBars framework

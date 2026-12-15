@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Host Blizzard's existing bag buttons; preserve their clicks and tooltips.
 local bars = BazBars:GetModule("Bars")
 local bag

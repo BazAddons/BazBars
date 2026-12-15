@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Part of BazLib (github.com/BazAddons/BazLib). Edit it there, then run
 -- sync.py to copy it into each addon; never edit an addon's copy.
 -- Embedded separately by each addon: each addon gets its own button.
@@ -13,8 +13,9 @@
 --       icon = "Interface\\Icons\\...",     -- texture path or file ID
 --       version = "001",                    -- optional, shown in the tooltip
 --       store = function() return BazQuestDB end,  -- saves mode and angle
---       click = function(button) end,       -- "LeftButton", "RightButton" or "MiddleButton"
---       hints = { "Click for settings", "Right-click to ..." },
+--       settings = function() end,          -- left-click: always opens the settings
+--       rightClick = { "open your bags", function() end },   -- optional quick action
+--       middleClick = { "show hidden items", function() end }, -- optional second one
 --       defaultAngle = 215,                 -- optional, degrees around the minimap
 --       description = "...",                -- optional, replaces the setting's description
 --       tooltip = function(tooltip) end,    -- optional: fill the tooltip yourself
@@ -22,6 +23,14 @@
 --       liveTooltip = true,                 -- optional: rebuild it 4 times a second while hovered
 --       tooltipKey = function() end,        -- optional: rebuild only when this value changes
 --   })
+--
+-- Every Baz addon's button works the same way: left-click opens its
+-- settings, right-click does its one quick action, middle-click its second.
+-- The tooltip says so in the same words everywhere ("Left-click for
+-- settings", "Right-click to ...", "Middle-click to ...").
+--
+--   launcher:Click(button)                  -- what a click on the button does
+--   launcher:Hints()                        -- the click lines, in order
 --   launcher:GetButton()                    -- the button, made if needed
 --   launcher:RefreshTooltip()               -- rebuild the tooltip now, if it's showing
 --   launcher:AddToSettings(spec)            -- the "Settings launcher" choice
@@ -84,7 +93,7 @@ local function CreateButton(launcher)
     btn:SetScript("OnClick", function(self, which)
         if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
         if launcher.ticker then launcher.ticker:Hide() end
-        options.click(which)
+        launcher:Click(which)
     end)
 
     -- Tooltip: opens towards the middle of the screen. An addon can fill it
@@ -130,7 +139,7 @@ local function CreateButton(launcher)
             local version = type(options.version) == "function" and options.version() or options.version
             if version then GameTooltip:AddLine("Version " .. tostring(version), 0.8, 0.8, 0.8) end
             GameTooltip:AddLine(" ")
-            for _, hint in ipairs(options.hints or { "Click for settings" }) do
+            for _, hint in ipairs(launcher:Hints()) do
                 GameTooltip:AddLine(hint, 0.5, 0.5, 0.5)
             end
         end
@@ -157,6 +166,19 @@ end
 function private.BazLauncher:Create(options)
     local launcher = { options = options }
     function launcher:RefreshTooltip() end -- replaced once the button exists
+    -- Left-click (or any click without an action) opens the settings.
+    function launcher:Click(which)
+        local o = self.options
+        local action = (which == "RightButton" and o.rightClick) or (which == "MiddleButton" and o.middleClick)
+        if action then action[2]() elseif o.settings then o.settings() end
+    end
+    function launcher:Hints()
+        local o = self.options
+        local hints = { "Left-click for settings" }
+        if o.rightClick then hints[#hints + 1] = "Right-click to " .. o.rightClick[1] end
+        if o.middleClick then hints[#hints + 1] = "Middle-click to " .. o.middleClick[1] end
+        return hints
+    end
     function launcher:PlaceButton(angle)
         local btn = self.button
         if not btn then return end
@@ -216,7 +238,7 @@ function private.BazLauncher:Create(options)
             self.entry = self.entry or { text = options.name, icon = tostring(options.icon),
                 func = function(_, input)
                     if launcher:GetMode() == "compartment" then
-                        options.click(type(input) == "table" and input.buttonName or "LeftButton")
+                        launcher:Click(type(input) == "table" and input.buttonName or "LeftButton")
                     end
                 end }
             self.compartment = compartment

@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- BazBars taint scanner
 --
 -- Forever's own taint log came back empty twice, so this asks the client

@@ -1,3 +1,3 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 local _, private = ...
 private.BazSettings:Install(BazBars, { addonName = "BazBars", theme = BazBars.Skin.Theme })

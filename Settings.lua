@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Standalone product wiring; the bar implementation comes entirely from BazUI.
 local bars = BazBars:GetModule("Bars")
 bars.config.title = "BazBars"

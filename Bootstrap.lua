@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- Standalone entry point. All implementation files are extracted from BazUI.
 -- This file runs before saved variables are loaded; defer all database access.
 BazBars = BazBars or {}

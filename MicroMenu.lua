@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: GPL-2.0-or-later
+-- SPDX-License-Identifier: MIT
 -- BazUI's micro button adoption and layout, hosted as a BazBars bar.
 local menu = BazBars:GetModule("MicroMenu")
 local bars = BazBars:GetModule("Bars")
