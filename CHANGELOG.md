@@ -1,3 +1,10 @@
+# 072 — Retail look
+
+- On Retail, bar and aura borders are gray instead of gold, to match Retail's own frames. Forever looks the same as before.
+- The settings window is gray on Retail too.
+- Works with Retail 12.1.7.
+- Now under the MIT License.
+
 # 071 — Aura bars
 
 - Buff and debuff bars: your buffs and debuffs, and your target's, in rows you place yourself or dock to a bar, the same way BazBars' own bars move and dock. Right-click one of your buffs to cancel it, hover for its tooltip, and see time left and stack counts. Make more rows in Edit Mode or on the Auras settings page. /bazauras opens their settings.
