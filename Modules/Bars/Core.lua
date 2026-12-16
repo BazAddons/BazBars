@@ -58,6 +58,9 @@ addon = BazBars:RegisterModule("Bars", {
         -- Letting go of a spell over the world makes a bar there rather
         -- than putting it back. See Modules/Bars/DropToCreate.lua.
         dropCreatesBar = false,
+        -- Right-clicking a spell or item on any bar casts it on yourself.
+        -- A bar's own Right-Click Self-Cast still works when this is off.
+        rightClickSelfCast = false,
     },
 
     -- Slash commands

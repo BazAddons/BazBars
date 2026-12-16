@@ -236,6 +236,21 @@ local function GetGeneralOptionsTable(advanced)
             get = function() return p.dropCreatesBar ~= false end,
             set = function(_, val) p.dropCreatesBar = val end,
         },
+        rightClickSelfCast = {
+            order = 23.7, type = "toggle", name = "Right-click to cast on yourself",
+            desc = "Right-click a spell or item on any bar to use it on yourself. "
+                .. "Left-click works as usual. Flyouts keep their right-click menu. "
+                .. "When this is off, each bar can still turn it on for itself. "
+                .. "In combat the change waits until combat ends.",
+            get = function() return p.rightClickSelfCast == true end,
+            set = function(_, val)
+                p.rightClickSelfCast = val and true or false
+                addon.Button:ApplySelfCastAll()
+                if InCombatLockdown() then
+                    addon:Print("Right-click self-cast will change when combat ends.")
+                end
+            end,
+        },
         showTooltips = {
             order = 24, type = "toggle", name = "Show tooltips",
             get = function() return p.showTooltips ~= false end,

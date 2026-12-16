@@ -67,7 +67,9 @@ button on clients without the compartment. Existing hidden buttons stay off
 on upgrade. Advanced contains
 optional automatic spell placement and the game-wide cast timing preference.
 Macro-name visibility is per action bar; General only sets the default for new
-bars. The bundled font is registered as "BazBars DorisPP" with LibSharedMedia
+bars. **Right-click to cast on yourself** under General makes right-clicking a
+spell or item on any bar use it on you; each bar also has its own
+Right-Click Self-Cast for when you want it on only some bars. The bundled font is registered as "BazBars DorisPP" with LibSharedMedia
 when that optional library is available, including when another addon loads it later.
 
 If another addon also runs action bars and `/bb`, turn off its bars and micro menu

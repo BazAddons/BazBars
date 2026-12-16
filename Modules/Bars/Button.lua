@@ -456,8 +456,7 @@ function Button:SetActionFromHandler(btn, handler, data)
 
     btn.action = { type = handler.type, data = data }
 
-    local selfCast = btn.bbBarData and btn.bbBarData.rightClickSelfCast
-    Bars.Actions:Apply(btn, btn.action, selfCast)
+    Bars.Actions:Apply(btn, btn.action, Button:SelfCastOn(btn))
 
     Button:UpdateButton(btn)
     Button:SaveButton(btn)
@@ -475,25 +474,61 @@ end
 -- Self-cast on right-click
 ---------------------------------------------------------------------------
 
+-- Right-click casts on yourself when the General setting is on, or when
+-- this button's bar has its own Right-Click Self-Cast turned on.
+function Button:SelfCastOn(btn)
+    local p = addon.db and addon.db.profile
+    if p and p.rightClickSelfCast then return true end
+    return btn.bbBarData and btn.bbBarData.rightClickSelfCast and true or false
+end
+
+-- Bars whose right-click wiring changed during combat. Secure attributes
+-- can't be written then, so they catch up on PLAYER_REGEN_ENABLED.
+local pendingSelfCast = {}
+
+-- Rewires right-click on one bar. Only actions that know how to self-cast
+-- (spells and items) are touched: a flyout's right-click opens its popup,
+-- and macros pick their own target, so their attributes are left alone.
 function Button:ApplySelfCast(barFrame)
-    local enabled = barFrame.barData.rightClickSelfCast
+    if not barFrame or not barFrame.buttons then return end
+    if InCombatLockdown() then
+        pendingSelfCast[barFrame] = true
+        return
+    end
+    pendingSelfCast[barFrame] = nil
     for _, row in pairs(barFrame.buttons) do
         for _, btn in pairs(row) do
-            -- Clear existing self-cast attrs
-            btn:SetAttribute("type2", nil)
-            btn:SetAttribute("spell2", nil)
-            btn:SetAttribute("item2", nil)
-            btn:SetAttribute("unit2", nil)
-
-            if enabled and btn.action then
-                local handler = Bars.Actions:Get(btn.action.type)
-                if handler and handler.applySelfCast then
+            local handler = btn.action and Bars.Actions:Get(btn.action.type)
+            if handler and handler.applySelfCast then
+                -- Clear existing self-cast attributes. macrotext2 too: with
+                -- type2 cleared, a leftover macrotext2 would still win over
+                -- macrotext on a right-click and keep casting on you.
+                btn:SetAttribute("type2", nil)
+                btn:SetAttribute("spell2", nil)
+                btn:SetAttribute("item2", nil)
+                btn:SetAttribute("macrotext2", nil)
+                btn:SetAttribute("unit2", nil)
+                if Button:SelfCastOn(btn) then
                     handler.applySelfCast(btn, btn.action.data)
                 end
             end
         end
     end
 end
+
+function Button:ApplySelfCastAll()
+    for _, frame in pairs(addon.Bar:GetAll()) do
+        Button:ApplySelfCast(frame)
+    end
+end
+
+BazBars:QueueForModule("Bars", function()
+    addon:On("PLAYER_REGEN_ENABLED", function()
+        for frame in pairs(pendingSelfCast) do
+            Button:ApplySelfCast(frame)
+        end
+    end)
+end)
 
 ---------------------------------------------------------------------------
 -- Save / load

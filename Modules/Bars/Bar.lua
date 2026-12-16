@@ -626,7 +626,12 @@ function Bar:RegisterEditMode(frame, barData)
                   addon.db.profile.bars[bd.id].locked = v
               end },
             { type = "checkbox", key = "rightClickSelfCast", label = "Right-Click Self-Cast", section = "Behavior",
-              get = function() return bd.rightClickSelfCast or false end,
+              desc = "Right-click a spell or item on this bar to use it on yourself. "
+                  .. "Already on for every bar while the General setting is on.",
+              disabled = function() return addon.db.profile.rightClickSelfCast == true end,
+              get = function()
+                  return addon.db.profile.rightClickSelfCast == true or bd.rightClickSelfCast or false
+              end,
               set = function(v)
                   bd.rightClickSelfCast = v
                   addon.db.profile.bars[bd.id].rightClickSelfCast = v

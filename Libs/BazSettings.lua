@@ -3983,6 +3983,42 @@ local function CreateSpacerWidget(parent, opt, contentWidth)
 end
 
 ---------------------------------------------------------------------------
+-- Preview block
+--
+-- A live picture of what the page changes: nameplates, a bar, a window.
+-- The page gives the box; the addon draws in it.
+--
+--   height  - how tall the box is
+--   draw    - function(box, width), called when the box is built and
+--             again whenever the page is brought up to date (a setting
+--             changed). Keep the frames you draw and hand them back to
+--             each new box rather than making new ones every time: a
+--             page is built afresh whenever it opens.
+--
+-- Pin it (pinned = true in a spec) and it stays at the top of the page
+-- while the settings scroll under it, so a slider far down the page can
+-- still be watched as it moves.
+---------------------------------------------------------------------------
+
+O.PREVIEW_BG     = { 0.03, 0.03, 0.04, 0.90 }
+O.PREVIEW_BORDER = { 0.40, 0.35, 0.20, 0.80 }
+
+local function CreatePreviewWidget(parent, opt, contentWidth)
+    local h = opt.height or 120
+    local frame = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    frame:SetSize(contentWidth, h)
+    BazUI.Skin.Theme.ApplyFlatPanel(frame, O.PREVIEW_BG, O.PREVIEW_BORDER)
+    frame:SetClipsChildren(true)
+    if type(opt.draw) == "function" then
+        O.SyncRow(frame, function(self)
+            local ok, err = pcall(opt.draw, self, contentWidth)
+            if not ok and geterrorhandler then geterrorhandler()(err) end
+        end)
+    end
+    return frame, h
+end
+
+---------------------------------------------------------------------------
 -- Table block
 ---------------------------------------------------------------------------
 
@@ -4278,6 +4314,7 @@ O.widgetFactories.note        = CreateNoteWidget
 O.widgetFactories.code        = CreateCodeWidget
 O.widgetFactories.divider     = CreateDividerWidget
 O.widgetFactories.spacer      = CreateSpacerWidget
+O.widgetFactories.preview     = CreatePreviewWidget
 O.widgetFactories.table       = CreateTableWidget
 O.widgetFactories.collapsible = CreateCollapsibleWidget
 
@@ -5127,6 +5164,8 @@ do -- Core/Options/SettingsSpec.lua
 --   select:    values = { key = "Label", ... }
 --   input:     -
 --   note:      style = "info"|"tip"|"warn", text = "..."
+--   preview:   height, draw = function(box, width) - a live picture of
+--              what the page changes; usually pinned (Options page only)
 --   execute:   func, confirm, confirmText, width
 --   header:    -
 --   nudge:     - (editMode-only)
@@ -5331,6 +5370,10 @@ local function BuildOptionsArgsForEntry(e)
         out.type = "input"
     elseif e.type == "header" then
         out.type = "header"
+    elseif e.type == "preview" then
+        out.type   = "preview"
+        out.height = e.height
+        out.draw   = e.draw
     elseif e.type == "note" then
         -- Closest Options analog is the description widget; we lose the
         -- style differentiation but keep the text inline.

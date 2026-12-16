@@ -358,7 +358,7 @@ BazBars:RegisterUserGuide("Bars", {
                 { type = "table", columns = { "Setting", "What it does" }, rows = {
                     { "Show Macro Names", "Macro names under their icons, on this bar." },
                     { "Lock Buttons", "Nothing can be dragged off or swapped." },
-                    { "Right-Click Self-Cast", "Right-click uses a helpful spell or item on you." },
+                    { "Right-Click Self-Cast", "Right-click uses a helpful spell or item on you. Already on for every bar while **Right-click to cast on yourself** is on under General." },
                     { "Click-Through", "The buttons ignore the mouse. Cooldowns, range tinting and glows still show." },
                 } },
                 { type = "h3", text = "Actions" },
@@ -411,6 +411,7 @@ BazBars:RegisterUserGuide("Bars", {
                     { "Show macro names on new bars", "The starting choice for new bars. Each bar has its own Show Macro Names." },
                     { "Drag buttons only while Shift is held", "A plain drag does nothing, so nothing comes off by accident." },
                     { "Drop on the world to make a bar", "See Making a bar." },
+                    { "Right-click to cast on yourself", "Right-click a spell or item on any bar to use it on yourself. Left-click is unchanged, and flyouts keep their right-click menu. Off by default." },
                     { "Show tooltips", "Tooltips on hover." },
                     { "Tooltip position", "Bottom right of the screen, or next to the button." },
                 } },
