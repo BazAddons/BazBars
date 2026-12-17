@@ -7,6 +7,7 @@
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBars
 ## X-Curse-Project-ID: 1501110
+## X-Wago-ID: BKpE2BGE
 ## Category: Action Bars
 ## SavedVariables: BazBarsStandaloneDB, BazBarsDevDB, BazBarsDB, BazErrorsDB
 ## OptionalDeps: Masque, LibSharedMedia-3.0
