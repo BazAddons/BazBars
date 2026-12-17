@@ -81,10 +81,6 @@ Theme.border = {
     { thickness = 1, color = { 0.55, 0.43, 0.25, 1 }, accent = true },
     { thickness = 2, color = { 0, 0, 0, 0.75 } },
 }
--- On Retail the gold pixel is grey steel, to match the game's own frames.
-if select(4, GetBuildInfo()) >= 100000 then
-    Theme.border[2].color = { 0.50, 0.48, 0.45, 1 }
-end
 
 -- Read through this rather than copied, so a skin change reaches the next
 -- thing drawn.

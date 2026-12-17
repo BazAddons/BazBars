@@ -1,8 +1,8 @@
 # BazBars
 
-[![Forever 1.60.1](https://img.shields.io/badge/Forever-1.60.1-c69b3a)](https://www.curseforge.com/wow/addons/bazbars) [![Retail 12.1.7](https://img.shields.io/badge/Retail-12.1.7-0074e0)](https://www.curseforge.com/wow/addons/bazbars) [![Latest Release](https://img.shields.io/github/release-date/BazAddons/BazBars?label=Latest%20Release&color=2ea44f)](https://github.com/BazAddons/BazBars/releases/latest) [![website bazaddons.com](https://img.shields.io/badge/website-bazaddons.com-e8590c)](https://bazaddons.com)
+[![Forever 1.60.1](https://img.shields.io/badge/Forever-1.60.1-c69b3a)](https://www.curseforge.com/wow/addons/bazbars) [![Latest Release](https://img.shields.io/github/release-date/BazAddons/BazBars?label=Latest%20Release&color=2ea44f)](https://github.com/BazAddons/BazBars/releases/latest) [![website bazaddons.com](https://img.shields.io/badge/website-bazaddons.com-e8590c)](https://bazaddons.com)
 
-Action bars for Retail and Forever, with nothing else to install.
+Action bars for WoW Forever, with nothing else to install.
 Masque is optional.
 
 Extract the ZIP into `Interface/AddOns` so the entry point is
@@ -75,7 +75,6 @@ when that optional library is available, including when another addon loads it l
 If another addon also runs action bars and `/bb`, turn off its bars and micro menu
 and reload, or the two compete for `/bb` and Blizzard bar visibility.
 
-Supports Retail and Forever. Automated checks cover both client branches;
-please report in-game issues with the client version and any Lua error.
+Made for WoW Forever. Please report in-game issues with the client version and any Lua error.
 
 Copyright (C) 2026 Baz Studios LLC. MIT License; see LICENSE.

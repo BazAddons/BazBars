@@ -1,8 +1,8 @@
-## Interface: 16001, 120107
+## Interface: 16001
 ## Title: BazBars
 ## Notes: Independent action bars with flyouts, keybindings, profiles and Edit Mode. Self-contained.
 ## Author: Baz4k
-## Version: 074
+## Version: 075
 ## X-License: MIT
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBars

@@ -3,11 +3,10 @@
 -- BazBars: SideTabs
 --
 -- The column of picture tabs hung off the right edge of a window: the
--- ones the character sheet, the collections and the legacy panel wear
--- on Forever, and the quest log wears on retail. Blizzard ships them as
--- LargeSideTabButtonTemplate on both clients, each in that client's own
--- art, so a window that uses this gets the tabs the rest of the client
--- has rather than a drawing of them.
+-- ones the character sheet, the collections and the legacy panel wear.
+-- Blizzard ships them as LargeSideTabButtonTemplate, so a window that
+-- uses this gets the tabs the rest of the game has rather than a drawing
+-- of them.
 --
 -- The same API as the TabStrip, so a window can hang its pages off
 -- either and the code that fills them need not know which:

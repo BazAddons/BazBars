@@ -15,19 +15,13 @@ local Theme = BazBars.Skin.Theme
 
 -- Vanilla's micro menu, in Blizzard's order. The character button shows
 -- the player's portrait, like the unit frame, instead of a fixed icon.
--- Every micro button either client has, in the order they read best.
+-- Every micro button the game's code defines, in the order they read best.
 --
--- One list, not one per game. A frame that is not there is simply never
--- adopted, so the entries for the other client cost nothing - the same
--- rule the Blizzard-frame switches in Unit Frames use.
---
--- The clients overlap less than you would think. Only Character, Quest
--- Log, Guild, Game Menu and Help are called the same thing on both.
--- Retail split the spellbook into PlayerSpells and Profession, dropped
--- Socials into the communities frame and the world map onto a keybind,
--- and added Achievements, Housing, the dungeon finder, Collections, the
--- adventure guide and the store. Listing only Forever's nine left retail
--- showing five buttons.
+-- Forever ships Mainline's micro menu code, so names from that code
+-- (PlayerSpells, Profession, Housing and the rest) are listed beside
+-- Forever's own. A frame that is not there is simply never adopted, so
+-- the extra entries cost nothing - the same rule the Blizzard-frame
+-- switches in Unit Frames use.
 --
 -- Icons are file paths rather than the buttons' own art: theirs is atlas
 -- artwork cut for a rounded square, and these sit in a circle. One the
@@ -35,8 +29,8 @@ local Theme = BazBars.Skin.Theme
 -- empty disc - see Adopt.
 local DEFS = {
     { key = "character",   frame = "CharacterMicroButton",    label = "Character",      portrait = true },
-    -- Forever keeps spells and talents in two buttons; retail has one
-    -- PlayerSpells button for both, and a separate one for professions.
+    -- Forever keeps spells and talents in two buttons; Mainline's code
+    -- has one PlayerSpells button for both, and one for professions.
     { key = "spellbook",   frame = "SpellbookMicroButton",    label = "Spellbook",      icon = "Interface\\Icons\\INV_Misc_Book_09" },
     { key = "spells",      frame = "PlayerSpellsMicroButton", label = "Spells",         icon = "Interface\\Icons\\INV_Misc_Book_09" },
     { key = "professions", frame = "ProfessionMicroButton",   label = "Professions",    icon = "Interface\\Icons\\Trade_BlackSmithing" },
@@ -63,13 +57,11 @@ addon.DEFS = DEFS
 
 -- Stock furniture that is a child FRAME rather than a region, so
 -- GetRegions in CollectChrome does not return it and it has to be named.
--- Both clients' names are here; one that does not exist costs nothing.
+-- Forever's and Mainline's names are here; one that does not exist costs nothing.
 local CHROME_KEYS = {
-    -- Forever and the Classic family
     "Flash", "PerformanceIndicator", "texture",
-    -- Retail
+    -- Mainline's name for it; costs nothing where it is missing.
     "MainMenuBarPerformanceBar",
-    -- Both
     "NotificationOverlay",
 }
 -- Blizzard's container, its legacy art strip, and the latency bar that
@@ -194,12 +186,12 @@ end
 
 -- Which buttons this client actually uses, and in what order.
 --
--- Both clients define every button either of them has - Forever ships
--- Mainline's micro menu code, so Achievements and the retail spellbook
--- exist there as frames whether or not the game has any use for them.
+-- Forever ships Mainline's micro menu code, so Achievements and the
+-- Mainline spellbook exist there as frames whether or not the game has
+-- any use for them.
 -- Testing whether the frame exists therefore answers "does this client
 -- have the code", not "does this client have the button", which is why a
--- Forever bar came up wearing retail's arrangement.
+-- Forever bar once came up wearing Mainline's arrangement.
 --
 -- The client already works out the real answer for itself.
 -- MicroMenuMixin:InitializeButtons asks an override - there is one per

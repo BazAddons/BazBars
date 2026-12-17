@@ -22,7 +22,7 @@
 --     newer copy's method is the one that runs.
 ---------------------------------------------------------------------------
 local addonName, private = ...
-local VERSION = 8
+local VERSION = 11
 
 local lib = _G.BazLibShared
 if lib and (lib.version or 0) >= VERSION then
@@ -43,124 +43,6 @@ lib.Readable = Readable
 
 local function HasAtlas(name)
     return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) ~= nil
-end
-
----------------------------------------------------------------------------
--- Camelot frames
---
---   lib.CamelotFrame(border)
---
--- WoW Forever draws the game's metal windows (ButtonFrameTemplate,
--- PortraitFrameTemplate and the NineSlice layouts they use) in Camelot's
--- gold. Retail has no such art and draws its own plainer metal. On Retail
--- this redraws a window's metal in grey copies of the Camelot art, shipped
--- in each addon's Skin\Assets by BazLib's sync, so a Baz window looks the
--- same in both games: gold on Forever, grey on Retail.
---
--- border is the frame holding the metal: a NineSlicePanelTemplate frame,
--- or a window made from one of those templates (its NineSlice is used).
--- Call it after the layout is applied. Pieces it has no Camelot copy of
--- are left alone. On Forever it does nothing.
----------------------------------------------------------------------------
--- Test harnesses may not have GetBuildInfo; treat that as Forever.
-local RETAIL = ((GetBuildInfo and select(4, GetBuildInfo())) or 0) >= 100000
-lib.IsRetail = RETAIL
-
--- The art is read from this copy's own addon; every Baz addon ships it.
-local ART = "Interface\\AddOns\\" .. (addonName or "") .. "\\Skin\\Assets\\"
--- Each piece: sheet, its size, the piece's pixels on it (left, right, top,
--- bottom) and how it tiles. Drawn at half its pixels, like the game's
--- other 2x art (not yet measured in Forever).
-local SCALE = 1 / 2
-local CORNERS, EDGES, SIDES = { "CamelotCorners", 1024, 512 }, { "CamelotEdges", 256, 512 }, { "CamelotSides", 512, 256 }
-local CAMELOT = {
-    ["ui-frame-metal-cornertopleft"] = { CORNERS, 193, 383, 1, 191 },
-    ["ui-frame-metal-cornertopright"] = { CORNERS, 193, 383, 193, 383 },
-    ["ui-frame-metal-cornerbottomleft"] = { CORNERS, 1, 191, 1, 201 },
-    ["ui-frame-metal-cornerbottomright"] = { CORNERS, 1, 191, 203, 403 },
-    ["ui-frame-metal-cornertoprightdouble"] = { CORNERS, 385, 575, 1, 191 },
-    ["ui-frame-portraitmetal-cornertopleft"] = { CORNERS, 385, 575, 193, 383 },
-    ["ui-frame-portraitmetal-cornertopleftsmall"] = { CORNERS, 577, 767, 1, 191 },
-    ["_ui-frame-metal-edgetop"] = { EDGES, 0, 256, 203, 393, across = true },
-    ["_ui-frame-metal-edgebottom"] = { EDGES, 0, 256, 1, 201, across = true },
-    ["!ui-frame-metal-edgeleft"] = { SIDES, 1, 191, 0, 256, down = true },
-    ["!ui-frame-metal-edgeright"] = { SIDES, 193, 383, 0, 256, down = true },
-}
-lib.CAMELOT_PIECES = CAMELOT
-
--- For code that crops the Camelot sheets itself: the sheet to draw for one
--- of Forever's FileDataIDs. On Retail, where those IDs don't exist (they'd
--- draw as green blocks), the grey copy shipped with the addon, which has
--- the same layout; anything else is returned as it is.
-local SHEET_FILES = { [8069116] = CORNERS, [8069118] = EDGES, [8069114] = SIDES }
-function lib.CamelotArt(file)
-    local sheet = RETAIL and SHEET_FILES[file]
-    return sheet and ART .. sheet[1] or file
-end
-
--- Edges repeat their art every sheet's length (at SCALE), the way the
--- game's tiling edges do; their texture coordinates follow the edge's length.
-local function Tile(piece)
-    local c = piece.bazCamelot
-    local sheet = c[1]
-    if c.across then
-        local w = piece:GetWidth() or 0
-        piece:SetTexCoord(0, math.max(w, 1) / (sheet[2] * SCALE), c[4] / sheet[3], c[5] / sheet[3])
-    elseif c.down then
-        local h = piece:GetHeight() or 0
-        piece:SetTexCoord(c[2] / sheet[2], c[3] / sheet[2], 0, math.max(h, 1) / (sheet[3] * SCALE))
-    end
-end
-
-function lib.CamelotFrame(border)
-    if not (RETAIL and border) then return end
-    if border.NineSlice then border = border.NineSlice end
-    local tiled
-    for _, piece in ipairs({ border:GetRegions() }) do
-        local atlas = piece.GetAtlas and piece:GetAtlas()
-        local c = atlas and CAMELOT[atlas:lower():gsub("%-2x$", "")]
-        if c then
-            local sheet = c[1]
-            local w, h = (c[3] - c[2]) * SCALE, (c[5] - c[4]) * SCALE
-            piece.bazCamelot = c
-            if c.across then
-                piece:SetTexture(ART .. sheet[1], "REPEAT", "CLAMP")
-                piece:SetHorizTile(false)
-                piece:SetHeight(h)
-                tiled = true
-            elseif c.down then
-                piece:SetTexture(ART .. sheet[1], "CLAMP", "REPEAT")
-                piece:SetVertTile(false)
-                piece:SetWidth(w)
-                tiled = true
-            else
-                piece:SetTexture(ART .. sheet[1])
-                piece:SetTexCoord(c[2] / sheet[2], c[3] / sheet[2], c[4] / sheet[3], c[5] / sheet[3])
-                piece:SetSize(w, h)
-            end
-        end
-    end
-    if tiled then
-        local function retile()
-            for _, piece in ipairs({ border:GetRegions() }) do
-                if piece.bazCamelot then Tile(piece) end
-            end
-        end
-        retile()
-        if not border.bazCamelotHooked then
-            border.bazCamelotHooked = true
-            border:HookScript("OnSizeChanged", function() _G.BazLibShared.CamelotRetile(border) end)
-        end
-        lib.camelotRetile = retile
-    end
-end
-
--- Hooked once per frame, so it goes through the current lib (see the rules
--- at the top): a newer copy's tiling is the one that runs.
-function lib.CamelotRetile(border)
-    for _, piece in ipairs({ border:GetRegions() }) do
-        if piece.bazCamelot then Tile(piece) end
-    end
 end
 
 ---------------------------------------------------------------------------
@@ -670,7 +552,20 @@ local function Absorb(saved)
 end
 Errors.Absorb = Absorb
 
+-- A viewer: an addon with its own place to show reports (BazDev's Errors
+-- tab) can take over Show, the chat notice's command, and hear when the
+-- reports change. viewer = { show = fn(selection), changed = fn(), command = "/x errors" }
+function Errors:SetViewer(owner, viewer)
+    S.viewerOwner, S.viewer = viewer and owner or nil, viewer
+end
+
+local function Changed()
+    local viewer = S.viewer
+    if viewer and viewer.changed then pcall(viewer.changed) end
+end
+
 function Errors:List() return S.db.errors end
+function Errors:Session() return S.session end
 function Errors:Dropped() return S.db.dropped end
 
 function Errors:Notify()
@@ -678,10 +573,11 @@ function Errors:Notify()
     local now = GetTime and GetTime() or 0
     if now - S.lastNotice < 30 then return end
     S.lastNotice = now
-    local info = S.addons[S.order[1]]
+    local info = S.addons[S.viewerOwner or S.order[1]] or S.addons[S.order[1]]
     if not info or not info.print then return end
+    local command = (S.viewer and S.viewer.command) or info.command or ""
     C_Timer.After(0, function()
-        info.print("|cffff7777An error was caught.|r Type |cff00ff00" .. (info.command or "") .. "|r to see it and copy it.")
+        info.print("|cffff7777An error was caught.|r Type |cff00ff00" .. command .. "|r to see it and copy it.")
     end)
 end
 
@@ -695,6 +591,7 @@ local function Capture(message, stack, kind, count)
         first = now, last = now, client = Text(client, 40), build = Text(build, 40),
         interface = Text(interface, 40), locale = GetLocale and GetLocale() or "?" })
     if entry then Errors:Notify() end
+    Changed()
     return entry
 end
 
@@ -713,6 +610,21 @@ function Errors:Clear()
     for _, info in pairs(S.addons) do
         if info.onClear then pcall(info.onClear) end
     end
+    Changed()
+end
+
+-- Removes one report.
+function Errors:Remove(entry)
+    local list = S.db.errors
+    for i, e in ipairs(list) do
+        if e == entry then
+            table.remove(list, i)
+            if S.index[Key(e)] == e then S.index[Key(e)] = nil end
+            if e.uid then S.byUID[e.uid] = nil end
+            break
+        end
+    end
+    Changed()
 end
 
 function Errors:Format(e)
@@ -780,6 +692,8 @@ local function Window()
 end
 
 function Errors:Show(selection)
+    local viewer = S.viewer
+    if viewer and viewer.show and pcall(viewer.show, selection) then return end
     local list = S.db.errors
     local total = #list
     local all = selection == "all"
@@ -860,11 +774,36 @@ function Errors:ConnectBugGrabber()
     end
 end
 
+-- Quiet: an addon can ask that caught errors stop at the catcher, so the
+-- game's own error window stays shut (a chat line still says one was
+-- caught). Any addon asking is enough. With BugGrabber installed, errors
+-- still go to it, since it does the catching then.
+function Errors:SetQuiet(owner, quiet)
+    S.quiet = S.quiet or {}
+    S.quiet[owner] = quiet and true or nil
+    self:ApplyQuiet()
+end
+
+function Errors:IsQuiet()
+    return S.quiet ~= nil and next(S.quiet) ~= nil
+end
+
+-- The game's error window shows Lua warnings from its own event; quiet
+-- turns that off too.
+function Errors:ApplyQuiet()
+    local frame = _G.ScriptErrorsFrame
+    if not (frame and frame.RegisterEvent) then return end
+    if self:IsQuiet() then pcall(frame.UnregisterEvent, frame, "LUA_WARNING")
+    else pcall(frame.RegisterEvent, frame, "LUA_WARNING") end
+end
+
 function Errors:HandleError(message)
     -- Another reporter may call this while passing an error on: never
-    -- recurse, and always pass the error on to whoever caught it before.
+    -- recurse, and pass the error on to whoever caught it before, unless
+    -- quiet asks that it stop here.
     if S.busy then return end
     if not S.grabber then self:Capture(message, Stack(3), "Lua error") end
+    if self:IsQuiet() and not S.grabber then return end
     local previous = S.previous
     if previous and previous ~= S.handler then
         S.busy = true
@@ -887,9 +826,11 @@ function Errors:OnEvent(event, arg1, arg2)
             end
         end
         self:ConnectBugGrabber()
+        if arg1 == "Blizzard_ScriptErrorsFrame" then self:ApplyQuiet() end
     elseif event == "PLAYER_LOGIN" then
         S.loggedIn = true
         self:ConnectBugGrabber()
+        self:ApplyQuiet()
         for _, e in ipairs(S.db.errors) do
             if e.lastSession == S.session then self:Notify(); break end
         end

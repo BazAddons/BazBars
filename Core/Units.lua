@@ -203,9 +203,9 @@ end
 --
 -- So `UnitName(unit)` on its own is the first name and nothing else, and
 -- every frame in the addon built on it was quietly showing half of
--- everybody's name. Note that this is the opposite of retail, where the
--- second return is the realm - code that treats it as one gets a plausible
--- looking wrong answer rather than an error.
+-- everybody's name. Code that treats the
+-- second return as a realm gets a plausible looking wrong answer rather
+-- than an error.
 --
 -- Blizzard's NameUtil knows the separator, the RegionalUniqueNames rule
 -- and the cross-realm shape, so the joining and splitting is theirs. Ours
@@ -217,16 +217,14 @@ end
 --                          has not taken one
 --   opts.surname = false   the same as part = "first", for older callers
 
--- The surname by itself: the second thing UnitName returns, on Forever.
--- Retail has no surnames and returns the realm there instead, so it is
--- never asked. Nil when there is none.
+-- The surname by itself: the second thing UnitName returns. Nil when there
+-- is none.
 --
 -- Whether it is there is a question about presence, which may be asked of
 -- anything. Whether it is empty may not be asked of a secret - and a
 -- secret surname is certainly not empty, so it is handed back to be
 -- written rather than looked at.
 local function Surname(unit)
-    if BazBars.IsRetail then return nil end
     local ok, _, surname = pcall(UnitName, unit)
     if not ok or surname == nil then return nil end
     if BazBars.Secret.Read(function() return surname ~= "" end, true) then

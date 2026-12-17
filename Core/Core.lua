@@ -11,17 +11,6 @@ local ADDON_NAME = ...
 BazBars.ADDON_NAME = ADDON_NAME
 BazBars.VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"
 
--- Which client this is. BazBars runs on two: WoW: Forever, which it is built
--- for, and retail, which is kept working beside it. No Classic flavour is
--- supported, so "not retail" means Forever.
---
--- Told apart by the build's major version - Forever builds are 1.x, retail
--- 12.x - which is what the Codex catalogues already check. WOW_PROJECT_ID
--- would be the usual test, but what Forever reports there has not been
--- measured, and Forever shares retail's codebase.
-local CLIENT_MAJOR = tonumber((GetBuildInfo() or ""):match("^(%d+)")) or 0
-BazBars.IsRetail = CLIENT_MAJOR >= 10
-
 ---------------------------------------------------------------------------
 -- When the saved variables are really there
 --
