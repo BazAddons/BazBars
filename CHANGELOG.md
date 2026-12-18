@@ -1,3 +1,6 @@
-# 075 — Forever only
+# 076 — Forever only
 
-- WoW Forever only from now on. I can't give Retail the time to keep it polished, so I've stopped supporting it.
+WoW Forever 1.60.1 only. Retail is unsupported.
+
+- Quick Keybind Mode now waits for Okay before applying edits.
+- Cancel discards changes, including edits made during combat, so they cannot take effect later.

@@ -9,7 +9,7 @@ addon.Keybinds = Keybinds
 local keybindFrame = nil
 local keybindOwner = nil -- secure header for override bindings
 local hoveredButton = nil
-local isActive = false
+local draft -- exists only while the Quick Keybind dialog is open
 
 -- Pending Blizzard-binding evictions queued while in combat. Structure:
 --   { [key] = true, ... }
@@ -245,6 +245,99 @@ end
 -- Quick Keybind Mode UI
 ---------------------------------------------------------------------------
 
+-- Quick Keybind edits stay in this dialog. DropToCreate still uses the
+-- direct binding methods above when it moves actions between bar slots.
+local function BeginDraft()
+    draft = {
+        profile = BazBars:GetActiveProfile(), bindingSet = GetCurrentBindingSet(),
+        original = {}, keys = {}, commands = {},
+    }
+    for name, key in pairs(addon.db.profile.keybinds or {}) do
+        draft.original[name] = NormalizeKey(key)
+        draft.keys[name] = draft.original[name]
+    end
+end
+
+local function ShowDraftKey(btn)
+    local name = btn:GetName()
+    local key = draft.keys[name]
+    local label = key == draft.original[name] and "Current: " or "Pending: "
+    GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+    GameTooltip:SetText(label .. (key or "Unbound"), 1, 1, 1)
+    GameTooltip:AddLine("Press a key to bind, ESC to clear", 0.8, 0.8, 0.8)
+    GameTooltip:Show()
+end
+
+local function Stage(key)
+    if not draft or not hoveredButton then return end
+    local name = hoveredButton:GetName()
+    key = NormalizeKey(key)
+    local message = "Binding cleared."
+    if key then
+        message = key .. " selected."
+        for other, bound in pairs(draft.keys) do
+            if bound == key and other ~= name then
+                draft.keys[other] = nil
+                message = key .. " moves from " .. other .. "."
+            end
+        end
+        local command = GetBindingAction(key) or ""
+        draft.commands[key] = command
+        if command ~= "" and not command:match("^CLICK BazBars") and draft.original[name] ~= key then
+            local scope = draft.bindingSet == 2 and "character" or "account"
+            message = key .. " will replace " .. command .. " (" .. scope .. ")."
+        end
+    end
+    draft.keys[name] = key
+    keybindFrame.feedback:SetText(message)
+    ShowDraftKey(hoveredButton)
+end
+
+-- Profiles are accessed through a proxy. Check the live values as well as
+-- the profile name so a stale dialog cannot overwrite another edit.
+local function StillCurrent()
+    if draft.profile ~= BazBars:GetActiveProfile() or draft.bindingSet ~= GetCurrentBindingSet() then return false end
+    local live = addon.db.profile.keybinds or {}
+    for name, key in pairs(live) do
+        if NormalizeKey(key) ~= draft.original[name] then return false end
+    end
+    for name in pairs(draft.original) do if not live[name] then return false end end
+    for name, key in pairs(draft.keys) do
+        if key ~= draft.original[name] and (not _G[name] or (GetBindingAction(key) or "") ~= draft.commands[key]) then
+            return false
+        end
+    end
+    return true
+end
+
+local function ApplyDraft()
+    if not draft then return end
+    if InCombatLockdown() then
+        keybindFrame.feedback:SetText("Leave combat, then click Okay again to apply.")
+        return
+    end
+    if not StillCurrent() then
+        addon:Print("Bindings or profile changed. Open Quick Keybind Mode again. No edits applied.")
+        Keybinds:ExitMode()
+        return
+    end
+    -- Release old keys first so swapping two buttons is order-independent.
+    for name, key in pairs(draft.original) do
+        if draft.keys[name] ~= key then Keybinds:ClearBinding(name) end
+    end
+    for name, key in pairs(draft.keys) do
+        if draft.original[name] ~= key then Keybinds:SetBinding(name, key) end
+    end
+    Keybinds:ExitMode()
+end
+
+local function RestoreOverlays()
+    if draft or not BazBars:IsEditMode() then return end
+    for _, frame in pairs(addon.Bar:GetAll()) do
+        if frame._bazEditOverlay then frame._bazEditOverlay:Show() end
+    end
+end
+
 local function CreateKeybindFrame()
     local f = CreateFrame("Frame", "BazBarsKeybindFrame", UIParent, "BackdropTemplate")
     f:SetSize(400, 200)
@@ -265,57 +358,40 @@ local function CreateKeybindFrame()
     local desc1 = BazBars.Skin.Theme.FontString(f, "ARTWORK", "GameFontHighlight")
     desc1:SetPoint("TOP", 0, -25)
     desc1:SetWidth(360)
-    desc1:SetText("You are in Quick Keybind Mode. Mouse over a button and press the desired key to set the binding for that button.")
+    desc1:SetText("Hover over a button and press a key to bind it. Escape clears the hovered binding.")
 
     local desc2 = BazBars.Skin.Theme.FontString(f, "ARTWORK", "GameFontHighlight")
     desc2:SetPoint("TOP", desc1, "BOTTOM", 0, -12)
     desc2:SetWidth(360)
-    desc2:SetText("Canceling will remove you from Quick Keybind Mode.")
+    desc2:SetText("Okay applies your edits. Cancel or Escape away from a button discards them.")
 
-    -- Character specific checkbox
-    local charCB = CreateFrame("CheckButton", nil, f)
-    charCB:SetSize(26, 26)
-    charCB:SetPoint("BOTTOM", 0, 60)
-    charCB:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up")
-    charCB:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down")
-    charCB:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight", "ADD")
-    charCB:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check")
-
-    local cbLabel = BazBars.Skin.Theme.FontString(charCB, "ARTWORK", "GameFontHighlight")
-    cbLabel:SetPoint("LEFT", charCB, "RIGHT", 4, 0)
-    cbLabel:SetText("Character Specific Keybindings")
+    f.feedback = BazBars.Skin.Theme.FontString(f, "ARTWORK", "GameFontHighlight")
+    f.feedback:SetPoint("BOTTOM", 0, 64)
+    f.feedback:SetWidth(360)
 
     -- Buttons row
     local okayBtn = BazBars.Skin.Theme.CreateButton(f)
     okayBtn:SetSize(120, 28)
     okayBtn:SetPoint("BOTTOMLEFT", 20, 18)
     okayBtn:SetText("Okay")
-    okayBtn:SetScript("OnClick", function()
-        Keybinds:ExitMode()
-    end)
+    okayBtn:SetScript("OnClick", ApplyDraft)
 
     local defaultsBtn = BazBars.Skin.Theme.CreateButton(f)
     defaultsBtn:SetSize(120, 28)
     defaultsBtn:SetPoint("BOTTOM", 0, 18)
     defaultsBtn:SetText("Reset To Default")
     defaultsBtn:SetScript("OnClick", function()
-        -- Clearing every keybind is destructive - one click and a player's
-        -- entire personalized binding setup is gone with no undo. Gate
-        -- behind a confirm so an accidental click on the wrong button
-        -- doesn't wipe the whole table.
-        if BazBars.Confirm then
+        local editing = draft
+        if editing and BazBars.Confirm then
             BazBars:Confirm({
-                title       = "Reset BazBars Bars keybinds?",
-                body        = "Clear every custom BazBars Bars keybind? Your bars revert to no bindings - you'll need to rebind every button you use. This can't be undone.",
+                title       = "Reset BazBars keybinds?",
+                body        = "Clear all bindings in this draft? Click Okay in Quick Keybind Mode to save the reset.",
                 acceptLabel = "Reset",
                 acceptStyle = "destructive",
                 onAccept    = function()
-                    if addon.db.profile.keybinds then
-                        for buttonName, _ in pairs(addon.db.profile.keybinds) do
-                            Keybinds:ClearBinding(buttonName)
-                        end
-                    end
-                    addon.db.profile.keybinds = {}
+                    if draft ~= editing then return end
+                    wipe(draft.keys)
+                    f.feedback:SetText("All bindings cleared. Click Okay to apply.")
                 end,
             })
         end
@@ -346,8 +422,16 @@ local function CreateKeybindFrame()
     -- which is the honest way to stop listening.
     f:EnableKeyboard(true)
 
-    f:SetScript("OnHide", function(self) self:EnableKeyboard(false) end)
+    f:SetScript("OnHide", function(self)
+        self:EnableKeyboard(false)
+        Keybinds:ExitMode()
+    end)
     f:SetScript("OnShow", function(self) self:EnableKeyboard(true) end)
+
+    f:SetScript("OnEvent", function(self)
+        self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+        RestoreOverlays()
+    end)
 
     f:SetScript("OnKeyDown", function(self, key)
         if MODIFIER_KEYS[key] then return end
@@ -361,12 +445,11 @@ local function CreateKeybindFrame()
 
         -- ESC unbinds
         if key == "ESCAPE" then
-            Keybinds:ClearBinding(hoveredButton:GetName())
+            Stage(nil)
             return
         end
 
-        local chord = CurrentChord(key)
-        Keybinds:SetBinding(hoveredButton:GetName(), chord)
+        Stage(CurrentChord(key))
     end)
 
     -- No OnKeyUp. It existed to put propagation back after OnKeyDown took
@@ -377,7 +460,7 @@ local function CreateKeybindFrame()
     -- Mouse button binding (middle mouse, mouse4, mouse5, etc.).
     -- OnKeyDown only fires for keyboard keys - mouse buttons need
     -- OnMouseDown on the hovered Bars button itself, handled in
-    -- EnterMode below where we override button scripts.
+    -- Highlight below.
 
     f:Hide()
     return f
@@ -387,147 +470,79 @@ end
 -- Enter / Exit keybind mode
 ---------------------------------------------------------------------------
 
+local MOUSE_TO_BINDING = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
+
+-- Install once outside combat. Cancel only drops the draft and hides its
+-- highlights, without rewriting scripts on secure buttons in combat.
+local function Highlight(btn)
+    if not btn.bbKeybindHighlight then
+        local hl = btn:CreateTexture(nil, "OVERLAY")
+        hl:SetAllPoints()
+        hl:SetAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
+        btn.bbKeybindHighlight = hl
+        btn:HookScript("OnMouseDown", function(self, button)
+            if not draft or hoveredButton ~= self or button == "LeftButton" or button == "RightButton" then return end
+            Stage(CurrentChord(MOUSE_TO_BINDING[button] or button))
+        end)
+        btn:HookScript("OnEnter", function(self)
+            if not draft or not self.bbKeybindHighlight:IsShown() then return end
+            hoveredButton = self
+            self.bbKeybindHighlight:SetAlpha(1)
+            ShowDraftKey(self)
+        end)
+        btn:HookScript("OnLeave", function(self)
+            if hoveredButton ~= self then return end
+            hoveredButton = nil
+            self.bbKeybindHighlight:SetAlpha(0.3)
+            GameTooltip_Hide()
+        end)
+    end
+    btn.bbKeybindHighlight:SetAlpha(0.3)
+    btn.bbKeybindHighlight:Show()
+end
+
 function Keybinds:EnterMode()
-    if isActive then return end
-
-    if not keybindFrame then
-        keybindFrame = CreateKeybindFrame()
-    end
-
-    isActive = true
-
-    -- Deselect bar and hide edit overlays so they don't clutter keybind mode
+    if draft or InCombatLockdown() then return end
+    keybindFrame = keybindFrame or CreateKeybindFrame()
+    BeginDraft()
+    keybindFrame.feedback:SetText("No pending changes.")
     addon.Bar:DeselectAll()
-    for id, frame in pairs(addon.Bar:GetAll()) do
-        frame._bazEditOverlay:Hide()
-    end
-
-    keybindFrame:Show()
-
-    -- Hook all Bars buttons for hover detection
-    for id, frame in pairs(addon.Bar:GetAll()) do
-        local barData = frame.barData
+    for _, frame in pairs(addon.Bar:GetAll()) do
+        if frame._bazEditOverlay then frame._bazEditOverlay:Hide() end
         for r, row in pairs(frame.buttons) do
             for c, btn in pairs(row) do
-                if r <= barData.rows and c <= barData.cols then
-                    -- Show highlight border
-                    if not btn.bbKeybindHighlight then
-                        local hl = btn:CreateTexture(nil, "OVERLAY")
-                        hl:SetAllPoints()
-                        hl:SetAtlas("UI-HUD-ActionBar-IconFrame-Mouseover")
-                        hl:SetAlpha(0.3)
-                        btn.bbKeybindHighlight = hl
-                    end
-                    btn.bbKeybindHighlight:Show()
-
-                    -- Override enter/leave/mousedown for keybind mode
-                    btn.bbOldOnEnter = btn:GetScript("OnEnter")
-                    btn.bbOldOnLeave = btn:GetScript("OnLeave")
-                    btn.bbOldOnMouseDown = btn:GetScript("OnMouseDown")
-
-                    -- Catch mouse button bindings (MiddleButton, Button4, Button5)
-                    -- OnKeyDown only fires for keyboard keys - mouse buttons
-                    -- need OnMouseDown on the button itself.
-                    --
-                    -- IMPORTANT: OnMouseDown gives names like "MiddleButton"
-                    -- but the binding system expects "BUTTON3". Convert.
-                    local MOUSE_TO_BINDING = {
-                        MiddleButton = "BUTTON3",
-                        Button4      = "BUTTON4",
-                        Button5      = "BUTTON5",
-                    }
-                    btn:SetScript("OnMouseDown", function(self, mouseButton)
-                        if mouseButton == "LeftButton" or mouseButton == "RightButton" then
-                            return
-                        end
-                        if not hoveredButton then return end
-
-                        local bindingKey = MOUSE_TO_BINDING[mouseButton] or mouseButton
-                        local chord = CurrentChord(bindingKey)
-
-                        Keybinds:SetBinding(hoveredButton:GetName(), chord)
-                    end)
-
-                    btn:SetScript("OnEnter", function(self)
-                        hoveredButton = self
-                        if self.bbKeybindHighlight then
-                            self.bbKeybindHighlight:SetAlpha(1.0)
-                        end
-                        -- Show current binding in tooltip
-                        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-                        local name = self:GetName()
-                        local key = addon.db.profile.keybinds and addon.db.profile.keybinds[name]
-                        if key then
-                            GameTooltip:SetText("Current: " .. key, 1, 1, 1)
-                            GameTooltip:AddLine("Press a key to rebind, ESC to clear", 0.8, 0.8, 0.8)
-                        else
-                            GameTooltip:SetText("Press a key to bind", 1, 1, 1)
-                        end
-                        GameTooltip:Show()
-                    end)
-
-                    btn:SetScript("OnLeave", function(self)
-                        hoveredButton = nil
-                        if self.bbKeybindHighlight then
-                            self.bbKeybindHighlight:SetAlpha(0.3)
-                        end
-                        GameTooltip_Hide()
-                    end)
-                end
+                if r <= frame.barData.rows and c <= frame.barData.cols then Highlight(btn) end
             end
         end
     end
+    keybindFrame:Show()
 end
 
 function Keybinds:ExitMode()
-    if not isActive then return end
-
-    isActive = false
+    if not draft then return end
+    draft = nil
+    if hoveredButton then GameTooltip_Hide() end
     hoveredButton = nil
-
-    if keybindFrame then
-        keybindFrame:Hide()
-    end
-
-    -- Restore original button scripts and hide highlights
-    for id, frame in pairs(addon.Bar:GetAll()) do
-        for r, row in pairs(frame.buttons) do
-            for c, btn in pairs(row) do
-                if btn.bbKeybindHighlight then
-                    btn.bbKeybindHighlight:Hide()
-                end
-                if btn.bbOldOnEnter then
-                    btn:SetScript("OnEnter", btn.bbOldOnEnter)
-                    btn.bbOldOnEnter = nil
-                end
-                if btn.bbOldOnLeave then
-                    btn:SetScript("OnLeave", btn.bbOldOnLeave)
-                    btn.bbOldOnLeave = nil
-                end
-                if btn.bbOldOnMouseDown then
-                    btn:SetScript("OnMouseDown", btn.bbOldOnMouseDown)
-                else
-                    btn:SetScript("OnMouseDown", nil)
-                end
-                btn.bbOldOnMouseDown = nil
+    keybindFrame:Hide()
+    for _, frame in pairs(addon.Bar:GetAll()) do
+        for _, row in pairs(frame.buttons) do
+            for _, btn in pairs(row) do
+                if btn.bbKeybindHighlight then btn.bbKeybindHighlight:Hide() end
             end
         end
     end
 
-    -- Put our own handles back, if OUR Edit Mode is still open.
-    --
-    -- This asked Blizzard's Edit Mode manager, which is the wrong question
-    -- with the right shape: leaving the keybind editor while THEIR Edit
-    -- Mode was open put BazBars drag handles back on every action bar, so
-    -- our bars were suddenly draggable from inside their interface - the
-    -- one place they should not be. The two arrange different things.
-    if BazBars:IsEditMode() then
-        for _, frame in pairs(addon.Bar:GetAll()) do
-            if frame._bazEditOverlay then frame._bazEditOverlay:Show() end
-        end
+    -- In combat only the edit handles wait. No binding work is queued.
+    if InCombatLockdown() then
+        keybindFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+    else
+        RestoreOverlays()
     end
 end
 
+-- The profile switch rebuilds the buttons, even if we switch straight back.
+addon:OnProfileChanged(function() Keybinds:ExitMode() end)
+
 function Keybinds:IsActive()
-    return isActive
+    return draft ~= nil
 end
