@@ -44,6 +44,20 @@ local BUTTON_SIZE = 31
 local RADIUS_OFFSET = 10
 local DEFAULT_ANGLE = 215
 
+-- Each addon has a private copy. Fixed slots work in either load order,
+-- even beside older launchers clustered at 200, 215 and 225 degrees.
+-- Only an unplaced compartment fallback uses these, never a saved angle.
+local FALLBACK_ANGLES = {
+    BazBags = 165, BazBars = 255, BazChat = 135, BazDev = 75, BazGPS = 15,
+    BazLoot = 285, BazPlates = 45, BazQuest = 105, BazTip = 345, ["WoW FM"] = 315,
+}
+
+local function SavedAngle(db)
+    if not db then return end
+    return tonumber(db.minimapAngle) or
+        (type(db.minimap) == "table" and tonumber(db.minimap.minimapPos))
+end
+
 -- The minimap button's round frame: a dark disc, a round picture and the
 -- game's gold tracking border, sized for a button of `size` (31, the
 -- minimap button's own, by default) and centered on `parent`. Anything
@@ -122,6 +136,7 @@ local function CreateButton(launcher)
         if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
     end)
     btn:SetScript("OnHide", function(self)
+        self:SetScript("OnUpdate", nil)
         ticker:Hide()
         if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
     end)
@@ -156,7 +171,9 @@ local function CreateButton(launcher)
             local scale = Minimap:GetEffectiveScale()
             local angle = math.deg(math.atan2(cy / scale - my, cx / scale - mx))
             launcher:PlaceButton(angle)
-            options.store().minimapAngle = angle
+            -- Dragging a temporary fallback is an explicit minimap placement.
+            local db = options.store()
+            db.minimapAngle, db.launcherMode = angle, "minimap"
         end)
     end)
     btn:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
@@ -183,68 +200,91 @@ function private.BazLauncher:Create(options)
         local btn = self.button
         if not btn then return end
         local radius = Minimap:GetWidth() / 2 + RADIUS_OFFSET
+        if self.angle == angle and self.radius == radius then return end
+        self.angle, self.radius = angle, radius
         local rad = math.rad(angle)
         btn:ClearAllPoints()
         btn:SetPoint("CENTER", Minimap, "CENTER", math.cos(rad) * radius, math.sin(rad) * radius)
+    end
+    function launcher:ButtonAngle()
+        local db = options.store()
+        return SavedAngle(db) or (db and db.launcherMode == "compartment" and FALLBACK_ANGLES[options.name])
+            or options.defaultAngle or DEFAULT_ANGLE
     end
     function launcher:GetButton()
         if not self.button and Minimap then
             self.button = CreateButton(self)
             self.button:Hide()
-            local store = options.store()
-            self:PlaceButton(store and store.minimapAngle or options.defaultAngle or DEFAULT_ANGLE)
+            self:PlaceButton(self:ButtonAngle())
         end
         return self.button
     end
     function launcher:ShowButton()
         local btn = self:GetButton()
         if not btn then return end
-        self:PlaceButton(options.store().minimapAngle or options.defaultAngle or DEFAULT_ANGLE)
-        btn:Show()
+        self:PlaceButton(self:ButtonAngle())
+        if not btn:IsShown() then btn:Show() end
     end
     function launcher:HideButton()
-        if self.button then self.button:Hide() end
+        if self.button and self.button:IsShown() then self.button:Hide() end
     end
     launcher.values = { minimap = "Minimap button", compartment = "Addon compartment menu", off = "Off" }
     launcher.description = options.description or "Choose where to open this addon's settings. If the compartment menu is unavailable, its option uses the minimap button. Slash commands always work."
     function launcher:GetMode()
         local db = options.store()
+        if not db then return "compartment" end
         if self.values[db.launcherMode] then return db.launcherMode end
-        return db.minimap and db.minimap.hide and "off" or "minimap"
+        -- Both states of the old checkbox are a choice. An angle alone is
+        -- also a choice, including zero. Only an untouched launcher defaults.
+        if type(db.minimap) == "table" and db.minimap.hide ~= nil then
+            return db.minimap.hide and "off" or "minimap"
+        end
+        return SavedAngle(db) and "minimap" or "compartment"
     end
     function launcher:RemoveCompartment()
         local compartment = self.compartment
         if not compartment then return end
         -- Blizzard exposes RegisterAddon but no unregister operation.
         -- Remove only our exact registration, retaining every other entry.
-        for index = #compartment.registeredAddons, 1, -1 do
-            if compartment.registeredAddons[index] == self.entry then
-                table.remove(compartment.registeredAddons, index)
-            end
-        end
         self.compartment = nil
-        compartment:UpdateDisplay()
-        if compartment.GenerateMenu then compartment:GenerateMenu() end
+        local entries = compartment.registeredAddons
+        if type(entries) ~= "table" then return end
+        for index = #entries, 1, -1 do
+            if entries[index] == self.entry then table.remove(entries, index) end
+        end
+        if type(compartment.UpdateDisplay) == "function" then compartment:UpdateDisplay() end
+        if type(compartment.GenerateMenu) == "function" then compartment:GenerateMenu() end
+    end
+    function launcher:EnsureCompartment(compartment)
+        local entries = compartment.registeredAddons
+        self.compartment = compartment
+        if self.entry then
+            -- The menu may sort the list or rebuild it on the same frame.
+            if entries[self.slot] == self.entry then return end
+            for i, entry in ipairs(entries) do
+                if entry == self.entry then self.slot = i; return end
+            end
+        else
+            self.entry = { text = options.name, icon = tostring(options.icon),
+                func = function(_, input)
+                    if launcher.compartment and launcher:GetMode() == "compartment" then
+                        launcher:Click(type(input) == "table" and input.buttonName or "LeftButton")
+                    end
+                end }
+        end
+        compartment:RegisterAddon(self.entry)
+        self.slot = #entries
+        if type(compartment.GenerateMenu) == "function" then compartment:GenerateMenu() end
     end
     function launcher:Apply()
         local mode = self:GetMode()
         local compartment = _G.AddonCompartmentFrame
-        local available = compartment and compartment.RegisterAddon and compartment.UpdateDisplay
-            and type(compartment.registeredAddons) == "table"
-        if self.compartment and (mode ~= "compartment" or self.compartment ~= compartment) then
+        local available = compartment and type(compartment.RegisterAddon) == "function"
+            and type(compartment.UpdateDisplay) == "function" and type(compartment.registeredAddons) == "table"
+        if self.compartment and (mode ~= "compartment" or not available or self.compartment ~= compartment) then
             self:RemoveCompartment()
         end
-        if mode == "compartment" and available and not self.compartment then
-            self.entry = self.entry or { text = options.name, icon = tostring(options.icon),
-                func = function(_, input)
-                    if launcher:GetMode() == "compartment" then
-                        launcher:Click(type(input) == "table" and input.buttonName or "LeftButton")
-                    end
-                end }
-            self.compartment = compartment
-            compartment:RegisterAddon(self.entry)
-            if compartment.GenerateMenu then compartment:GenerateMenu() end
-        end
+        if mode == "compartment" and available then self:EnsureCompartment(compartment) end
         local showButton = mode == "minimap" or (mode == "compartment" and not available)
         local db = options.store()
         db.minimap = type(db.minimap) == "table" and db.minimap or {}
@@ -258,7 +298,8 @@ function private.BazLauncher:Create(options)
     end
     function launcher:Initialize()
         if self.events then return end
-        -- Preserve the old hide toggle on first upgrade.
+        -- Save the preference before Apply mirrors actual button visibility.
+        -- A late compartment can then retire a temporary minimap fallback.
         options.store().launcherMode = self:GetMode()
         self.events = CreateFrame("Frame")
         self.events:RegisterEvent("ADDON_LOADED")

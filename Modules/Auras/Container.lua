@@ -211,7 +211,7 @@ local function Signature(cfg)
     return table.concat({
         tostring(cfg.unit), tostring(cfg.filter),
         tostring(cfg.size), tostring(cfg.across), tostring(cfg.rows),
-        tostring(cfg.xOffset), tostring(cfg.cancel),
+        tostring(cfg.xOffset), tostring(cfg.wrapYOffset), tostring(cfg.cancel),
         tostring(cfg.shape), tostring(cfg.showDuration),
         tostring(cfg.durationSize), tostring(cfg.fontFile),
         tostring(cfg.showCount), tostring(cfg.dispelRims),
@@ -364,6 +364,20 @@ function Container.Ensure(def, cfg, parent)
     end
 
     pcall(c.SetFlowLayoutMaximumLineSize, c, w)
+
+    -- Which corner the first icon sits in and which way extra lines go.
+    -- The engine's default is TOPLEFT, growing right and down, whatever
+    -- the box is anchored by - so a row docked above a bar, meant to
+    -- grow upward away from it, filled its top line first and left the
+    -- short line against the bar. Same corner and directions as the
+    -- hand-rolled row.
+    local flow = _G.AnchorUtil and _G.AnchorUtil.FlowDirection
+    if flow then
+        pcall(c.SetFlowLayoutAnchorPoint, c, point)
+        pcall(c.SetFlowLayoutGrowthDirection, c,
+            ((cfg.xOffset or 1) < 0) and flow.Left or flow.Right,
+            ((cfg.wrapYOffset or -1) > 0) and flow.Up or flow.Down)
+    end
     pcall(c.SetEnabled, c, true)
     c:Show()
 
