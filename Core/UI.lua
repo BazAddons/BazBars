@@ -479,6 +479,11 @@ function BazBars:CreatePortraitWindow(globalName, opts)
         end
 
         f.PortraitClick = hit  -- expose for consumers who want to extend
+    elseif opts.portrait and not opts.portraitSecureClick then
+        f.PortraitClick = self:AttachSettingsPortrait(f, {
+            drag = function() f:StartMoving() end, stopDrag = OnDragStop,
+        })
+        f.PortraitClick:SetFrameLevel(f:GetFrameLevel() + 21)
     end
 
     return f

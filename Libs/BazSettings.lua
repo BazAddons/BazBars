@@ -3,7 +3,7 @@
 -- sync.py to copy it into each addon; never edit an addon's copy.
 -- A private, versioned copy per addon: no global singleton or required addon.
 local _, private = ...
-local Library = { version = 1 }
+local Library = { version = 6 }
 if private then private.BazSettings = Library end
 
 ---------------------------------------------------------------------------
@@ -4971,6 +4971,584 @@ function BazUI:AddToSettings(key, displayName, parentKey, order)
     end
 end
 
+-- Opt in only on an addon's own portrait windows. Keep secondary
+-- actions and their help together while settings always use right-click.
+function BazUI:AttachSettingsPortrait(frame, actions)
+    if frame.portraitButton then return frame.portraitButton end
+    local portrait = (frame.GetPortrait and frame:GetPortrait())
+        or (type(frame.PortraitContainer) == "table" and frame.PortraitContainer.portrait) or frame.portrait
+    local button = CreateFrame("Button", nil, frame)
+    frame.portraitButton = button
+    if portrait then
+        button:SetAllPoints(portrait)
+    else
+        button:SetSize(44, 44)
+        button:SetPoint("TOPLEFT", -6, 6)
+    end
+    button:SetFrameLevel(frame:GetFrameLevel() + 10)
+    button:RegisterForClicks("RightButtonUp", "LeftButtonUp", "MiddleButtonUp")
+    if actions and actions.drag then
+        button:RegisterForDrag("LeftButton")
+        button:SetScript("OnDragStart", actions.drag)
+        button:SetScript("OnDragStop", actions.stopDrag)
+    end
+    local function dismiss(owner)
+        if GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
+    end
+    button:SetScript("OnEnter", function(owner)
+        GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(self.title or ROOT_KEY, 1, 0.82, 0)
+        if actions and actions.tooltip then actions.tooltip(GameTooltip) end
+        GameTooltip:AddLine("Right-click for settings", 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", dismiss)
+    button:SetScript("OnHide", dismiss)
+    button:SetScript("OnClick", function(owner, mouse)
+        if mouse == "RightButton" then
+            dismiss(owner)
+            if self.ShowOptions then return self:ShowOptions() end
+            return self:OpenOptionsPanel(ROOT_KEY)
+        elseif actions and actions.click then
+            actions.click(mouse)
+        end
+    end)
+    return button
+end
+
+-- Small opt-in reference panel. Callers anchor the button and may move
+-- the panel to a common toolbar edge so it fits a narrow window.
+function BazUI:CreateQuickHelp(parent, spec)
+    local button = CreateFrame("Button", nil, parent)
+    button:SetSize(28, 28)
+    local bubble = button:CreateTexture(nil, "ARTWORK")
+    bubble:SetAllPoints()
+    bubble:SetTexture(137083) -- TutorialFrame-QuestionMark
+    bubble:SetTexCoord(.10, .90, .10, .90)
+    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    local title = spec.title or ((self.title or ROOT_KEY) .. " Help")
+    local rows = spec.rows and #spec.rows or 0
+    for _, tab in ipairs(spec.tabs or {}) do rows = math.max(rows, #tab.rows) end
+    local panel = self:CreateWindow({ parent = parent, title = title, tabs = spec.tabs, close = true,
+        movable = false, width = spec.width or 320, height = 46 + rows * 22,
+        strata = parent:GetFrameStrata(), opacity = .97 })
+    button.panel = panel
+    panel:ClearAllPoints()
+    panel:SetPoint("TOPRIGHT", button, "BOTTOMRIGHT", 0, -6)
+    panel:SetFrameLevel(parent:GetFrameLevel() + 16)
+    panel:SetToplevel(false)
+    local function fill(page, list)
+        for i, row in ipairs(list) do
+            local key = page:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            local action = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            key:SetPoint("TOPLEFT", panel, "TOPLEFT", 14, -15 - i * 22)
+            action:SetPoint("TOPLEFT", panel, "TOPLEFT", spec.column or 132, -15 - i * 22)
+            key:SetText(row[1])
+            action:SetText(row[2])
+        end
+    end
+    if panel.tabPages then
+        for _, tab in ipairs(spec.tabs) do fill(panel.tabPages[tab.id], tab.rows) end
+    else
+        fill(panel.content, spec.rows)
+    end
+    local function dismiss()
+        if GameTooltip:IsOwned(button) then GameTooltip:Hide() end
+    end
+    button:SetScript("OnEnter", function()
+        if panel:IsShown() then return end
+        GameTooltip:SetOwner(button, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(title)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", dismiss)
+    button:SetScript("OnHide", function() dismiss(); panel:Hide() end)
+    button:SetScript("OnClick", function()
+        dismiss()
+        if panel:IsShown() then panel:Hide(); return end
+        if spec.beforeShow then spec.beforeShow() end
+        panel:Show()
+    end)
+    return button
+end
+
+-- The combined bag's picture is 36 units at (-4, 1). The native small
+-- metal corner starts at (-13, 16), with its ring centered at (14, -17).
+local function PortraitPicture(holder)
+    local function circle(texture, width, x, y)
+        local mask = holder:CreateMaskTexture()
+        mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        mask:SetSize(width, width)
+        mask:SetPoint("CENTER", holder, "CENTER", x, y)
+        texture:AddMaskTexture(mask)
+    end
+    local backing = holder:CreateTexture(nil, "BACKGROUND")
+    backing:SetSize(34, 34)
+    backing:SetPoint("CENTER")
+    backing:SetColorTexture(0, 0, 0, 1)
+    circle(backing, 34, 0, 0)
+    local icon = holder:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(36, 36)
+    icon:SetPoint("CENTER")
+    circle(icon, 32, 0, 2)
+    holder.portrait = icon
+end
+
+-- A free-standing round portrait. Use the client's corner and mask away
+-- both straight edges. The holder supplies an independent 40-unit anchor.
+function BazUI:CreateWindowPortrait(parent, asset, size)
+    local holder = CreateFrame("Frame", nil, parent)
+    holder:SetSize(40, 40)
+    if size then holder:SetScale(size / 40) end
+    PortraitPicture(holder)
+    holder.portrait:SetTexture(asset)
+    local rim = holder:CreateTexture(nil, "OVERLAY")
+    rim:SetAtlas("ui-frame-portraitmetal-cornertopleftsmall", true)
+    rim:SetPoint("TOPLEFT", holder, "CENTER", -27, 33)
+    local mask = holder:CreateMaskTexture()
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(holder)
+    rim:AddMaskTexture(mask)
+    holder.rim = rim
+    return holder
+end
+
+function BazUI:AttachWindowIcon(parent, asset, actions)
+    local holder = parent.bazIcon
+    if not asset then
+        if holder then holder:Hide() end
+        return
+    end
+    if not holder then
+        if parent.bazBagLayout then
+            -- The nine-slice itself draws the ring above this picture.
+            holder = CreateFrame("Frame", nil, parent)
+            holder:SetSize(40, 40)
+            PortraitPicture(holder)
+            holder:SetFrameLevel(parent:GetFrameLevel() + 3)
+        else
+            holder = self:CreateWindowPortrait(parent, asset)
+            holder:SetFrameLevel(parent:GetFrameLevel() + 4)
+        end
+        holder:SetPoint("CENTER", parent, "TOPLEFT", 14, -17)
+        local hit = self:AttachSettingsPortrait(holder, actions)
+        hit:ClearAllPoints()
+        hit:SetAllPoints(holder)
+        parent.bazIcon = holder
+    end
+    holder.portrait:SetTexture(asset)
+    holder:Show()
+    return holder.portraitButton
+end
+
+function BazUI:AttachWindowClose(parent, callback)
+    local close = parent.bazClose or (type(parent.CloseButton) == "table" and parent.CloseButton)
+        or (type(parent.ClosePanelButton) == "table" and parent.ClosePanelButton)
+    if not close then
+        close = CreateFrame("Button", nil, parent, "UIPanelCloseButtonDefaultAnchors")
+        close:SetFrameLevel(parent:GetFrameLevel() + 5)
+        close:SetScript("OnClick", function() parent:Hide() end)
+    end
+    parent.bazClose = close
+    if callback then close:SetScript("OnClick", function() callback(parent) end) end
+    close:Show()
+    return close
+end
+
+-- Where the bar under the title sits in each top-edge art, as a share of
+-- the art's height, plus its height on screen:
+--   Camelot's gold art: sheet rows 203-393 of 512; the bar is rows 274-290
+--   the game's gray art: sheet rows 1-151 of 256; the bar is rows 66-86
+-- The game reports the edge's rows either within the whole sheet or, for
+-- an edge that tiles, as 0 to 1 within the piece itself. Within the
+-- sheet, the art is known by how much of it the edge covers; within the
+-- piece, by its file.
+local DIVIDER_CUTS = {
+    { file = 8069118, share = 190 / 512, from = 71 / 190, to = 87 / 190, height = 8 },
+    { file = 2406987, share = 150 / 256, from = 65 / 150, to = 85 / 150, height = 10 },
+}
+
+local function CutDivider(texture, edge)
+    local _, top, bottom, cut
+    if edge then _, top, _, bottom = edge:GetTexCoord() end
+    local atlas = edge and edge.GetAtlas and edge:GetAtlas()
+    local file = edge and (edge.GetTextureFileID and edge:GetTextureFileID() or edge:GetTexture())
+    if top and bottom then
+        local whole = math.abs((bottom - top) - 1) < 0.001
+        for _, c in ipairs(DIVIDER_CUTS) do
+            if (whole and file == c.file) or (not whole and math.abs((bottom - top) - c.share) < 0.02) then cut = c end
+        end
+    end
+    if not cut or not (atlas or file) then
+        texture:SetColorTexture(.55, .43, .25, 0.8)
+        texture:SetHeight(2)
+        return
+    end
+    if atlas then texture:SetAtlas(atlas) else texture:SetTexture(file) end
+    -- The edge tiles across, so only its rows are taken; the art spans its
+    -- sheet's full width.
+    texture:SetTexCoord(0, 1, top + (bottom - top) * cut.from, top + (bottom - top) * cut.to)
+    texture:SetHeight(cut.height)
+end
+
+-- The Game frame can dress an existing window. BazChat switches it on
+-- and off without reparenting its chat widgets or rebuilding its tabs.
+function BazUI:AttachGameFrame(parent, opacity)
+    local game = parent.bazGame
+    if not game then
+        game = CreateFrame("Frame", nil, parent, "NineSlicePanelTemplate")
+        game:SetAllPoints(parent)
+        game:SetFrameLevel(parent:GetFrameLevel())
+        NineSliceUtil.ApplyLayoutByName(game, "ButtonFrameTemplateNoPortrait")
+        game.bg = game:CreateTexture(nil, "BACKGROUND", nil, -6)
+        game.bg:SetPoint("TOPLEFT", 4, -4)
+        game.bg:SetPoint("BOTTOMRIGHT", -4, 4)
+        game.bg:SetColorTexture(.06, .06, .07, 1)
+        parent.bazGame = game
+    end
+    game.bg:SetAlpha(opacity or 1)
+    game:Show()
+    return game
+end
+
+-- Use the very same strip under the header for a footer or section break.
+function BazUI:CreateWindowDivider(parent, edge)
+    local frame = parent.bazGame or parent.NineSlice
+    edge = edge or (type(frame) == "table" and frame.TopEdge)
+    local texture = parent:CreateTexture(nil, "ARTWORK")
+    CutDivider(texture, type(edge) == "table" and edge or nil)
+    return texture
+end
+
+function BazUI:CreateWindowTabBar(parent)
+    local bar = CreateFrame("Frame", nil, parent)
+    bar:SetPoint("TOPLEFT", 0, 0)
+    bar:SetPoint("TOPRIGHT", 0, 0)
+    bar:SetHeight(24)
+    return bar
+end
+
+-- Chat uses these buttons with its own drag targets and unread state.
+function BazUI:CreateWindowTab(bar, id)
+    local b = CreateFrame("Button", nil, bar)
+    b.id = id
+    b:SetHeight(24)
+    b.label = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    b.label:SetPoint("CENTER", 0, 1)
+    b.label:SetWordWrap(false)
+    b:SetFontString(b.label)
+    b.line = b:CreateTexture(nil, "ARTWORK")
+    b.line:SetHeight(2)
+    b.line:SetPoint("BOTTOMLEFT", 4, 2)
+    b.line:SetPoint("BOTTOMRIGHT", -4, 2)
+    b.line:SetColorTexture(1, .82, 0, .9)
+    function b:SetTabState(name, selected, unread)
+        self:SetText(name)
+        self.label:SetText(name)
+        if selected then self.label:SetTextColor(1, .82, 0)
+        elseif unread then self.label:SetTextColor(1, 1, 1)
+        else self.label:SetTextColor(.62, .58, .5) end
+        self.line:SetShown(selected)
+        self.w = math.ceil(self.label:GetStringWidth()) + 16
+        self:SetWidth(self.w)
+        return self.w
+    end
+    return b
+end
+
+local function WindowTabs(host, f, opts)
+    local bar = host:CreateWindowTabBar(f)
+    local tabs, buttons, pages = opts.tabs, {}, {}
+    f.tabBar, f.tabButtons, f.tabPages = bar, buttons, pages
+    function f:LayoutTabs()
+        local x = self.bazIcon and self.bazIcon:IsShown() and 42 or 8
+        local right = 8 + (opts.tabInset or 0)
+        if self.bazClose and self.bazClose:IsShown() then right = right + 28 end
+        if self.bazHelp then right = right + 28 end
+        local available = math.max(0, self:GetWidth() - x - right)
+        local total = 0
+        for _, tab in ipairs(tabs) do
+            local b = buttons[tab.id]
+            b.label:SetWidth(0)
+            total = total + b:SetTabState(tab.name, self.selectedTab == tab.id)
+        end
+        local scale = math.min(1, available / total)
+        for _, tab in ipairs(tabs) do
+            local b = buttons[tab.id]
+            local w = b.w * scale
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", bar, "TOPLEFT", x, 0)
+            b:SetWidth(w)
+            b.label:SetWidth(math.max(1, w - 6))
+            x = x + w
+        end
+    end
+    function f:SelectTab(id)
+        if not pages[id] then return false end
+        if self.selectedTab == id then return true end
+        local previous = self.selectedTab
+        self.selectedTab = id
+        for key, page in pairs(pages) do page:SetShown(key == id) end
+        self:LayoutTabs()
+        if previous and opts.onTabChanged then opts.onTabChanged(self, id, pages[id]) end
+        return true
+    end
+    for _, tab in ipairs(tabs) do
+        local id = tab.id
+        assert(id and not buttons[id] and tab.name, "Each tab needs a unique id and a name")
+        local b = host:CreateWindowTab(bar, id)
+        buttons[id] = b
+        b:SetScript("OnClick", function() f:SelectTab(id) end)
+        local page = CreateFrame("Frame", nil, f.content)
+        page:SetAllPoints(f.content)
+        pages[id] = page
+    end
+    f:SelectTab(pages[opts.selectedTab] and opts.selectedTab or tabs[1].id)
+    f:HookScript("OnSizeChanged", function() f:LayoutTabs() end)
+end
+
+local function SideTabFace(tab, asset)
+    local width, height = tab.pullArt:GetWidth(), tab.pullArt:GetHeight()
+    local cut = 4.5
+    local face = {}
+    for i = 0, 9 do
+        local x = i * cut / 9
+        local band = tab:CreateTexture(nil, "ARTWORK")
+        band:SetPoint("LEFT", tab.pullArt, "LEFT", x, 0)
+        band:SetSize(i == 9 and width - cut or cut / 9, height - 2 * (cut - x))
+        if asset then
+            -- Sample each strip at its original position in the inset icon.
+            local dx, dy = .9375 / width, .9375 / height
+            local top = .03125 + (cut - x) * dy
+            band:SetTexture(asset)
+            band:SetTexCoord(.03125 + x * dx, .03125 + (x + band:GetWidth()) * dx, top, 1 - top)
+        end
+        face[#face + 1] = band
+    end
+    return face
+end
+
+local function WindowSideTab(window, spec)
+    local tab = CreateFrame("Frame", spec.name, window, "LargeSideTabButtonTemplate")
+    tab.tooltipText = spec.title
+    -- Mirror the character panel's shell, leaving its independent
+    -- HIGHLIGHT and checked OVERLAY above the unflipped addon artwork.
+    for _, region in ipairs({ tab.Background, tab.HighlightTexture, tab.SelectedTexture, tab.TabGlow }) do
+        local a, b, c, d, e, f, g, h = region:GetTexCoord()
+        region:SetTexCoord(e, f, g, h, a, b, c, d)
+    end
+    local x, y = tab:GetIconAnchorOffsetsForTabArt()
+    tab.GetIconAnchorOffsetsForTabArt = function() return -x, y end
+    tab:InitializeIconAnchoring()
+    tab.Icon:Hide()
+    local art = tab:CreateTexture(nil, "ARTWORK")
+    local size = math.min(46, tab:GetWidth() - 14, tab:GetHeight() - 12)
+    tab.Icon:SetSize(size, size)
+    art:SetSize(size, size)
+    art:SetPoint("CENTER", tab.Icon, "CENTER")
+    art:SetTexCoord(.03125, .96875, .03125, .96875)
+    art:SetVertexColor(1, 1, 1)
+    art:SetAlpha(1)
+    local asset = spec.icon
+    if not asset or not art:SetTexture(asset) then
+        asset = spec.fallback
+        art:SetTexture(asset)
+    end
+    tab.pullArt = art
+    if spec.chamfer then
+        tab.face = SideTabFace(tab, asset)
+        art:Hide()
+    else
+        art:Show()
+    end
+    tab:SetChecked(false)
+    -- Offset is drawer travel in parent units. Only the Options border
+    -- has a recessed left edge. Follow the drawer when it moves out.
+    function tab:SetSlideOffset(offset)
+        local inset = window.bazLeftInset or 0
+        local x = math.max(inset - offset, 0) - offset
+        if self.offset == offset and self.topOffset == self.restY and self.anchorX == x then return end
+        self.offset, self.topOffset, self.anchorX = offset, self.restY, x
+        self:ClearAllPoints()
+        self:SetPoint("TOPRIGHT", window, "TOPLEFT", x / self:GetScale(), -self.restY / self:GetScale())
+    end
+    return tab
+end
+
+-- Attach a column of native left-side tabs to an existing window. Each
+-- tab owns its hover and press art. The addon supplies icons and actions.
+function BazUI:AttachWindowSideTabs(window, specs, onSelect)
+    if window.bazSideTabs then return window.bazSideTabs end
+    assert(#specs > 0, "Expected at least one side tab")
+    local strip = { buttons = {}, order = {} }
+    window.bazSideTabs = strip
+    function strip:SetSelected(id)
+        self.selected = id
+        for key, tab in pairs(self.buttons) do tab:SetChecked(key == id) end
+    end
+    function strip:Layout()
+        local count = 0
+        for _, tab in ipairs(self.order) do
+            if tab:IsShown() then count = count + 1 end
+        end
+        local first = self.order[1]
+        local step = first:GetHeight() + 2
+        local height = math.max(1, window:GetHeight())
+        local scale = math.min(1, height / (math.max(1, count) * step))
+        step = step * scale
+        local top = math.min(47, math.max(0, height - count * step))
+        for _, tab in ipairs(self.order) do
+            if tab:GetScale() ~= scale then
+                tab:SetScale(scale)
+                tab.anchorX = nil
+            end
+            tab.restY = top
+            tab:SetSlideOffset(tab.offset or 0)
+            if tab:IsShown() then top = top + step end
+        end
+        self.width = count > 0 and first:GetWidth() * scale or 0
+        window:SetClampRectInsets(-self.width, 0, 0, 0)
+        return self.width
+    end
+    for i, spec in ipairs(specs) do
+        local id = spec.id or i
+        assert(not strip.buttons[id], "Duplicate side tab")
+        local tab = WindowSideTab(window, spec)
+        strip.buttons[id], strip.order[i] = tab, tab
+        tab:SetCustomOnMouseUpHandler(function(_, button, inside)
+            if button ~= "LeftButton" or not inside then return end
+            local previous = strip.selected
+            strip:SetSelected(id)
+            if onSelect then onSelect(window, id, previous) end
+        end)
+    end
+    window:HookScript("OnSizeChanged", function() strip:Layout() end)
+    strip:Layout()
+    return strip
+end
+
+function BazUI:CreateWindow(opts)
+    opts = opts or {}
+    local tabbed = opts.tabs and #opts.tabs > 0
+    local thin = opts.style == "thin" and not tabbed
+    local titled = opts.titleBar
+    if titled == nil then titled = not thin or opts.title ~= nil end
+    local parent = opts.parent or UIParent
+    local f = CreateFrame("Frame", opts.name, parent)
+    f:Hide()
+    f:SetSize(opts.width or 420, opts.height or 300)
+    f:SetPoint("CENTER", parent, "CENTER")
+    f:SetFrameStrata(opts.strata or "MEDIUM")
+    f:SetToplevel(true)
+    f:SetClampedToScreen(true)
+    f:EnableMouse(true)
+    if opts.name and opts.escape ~= false then
+        table.insert(UISpecialFrames, opts.name)
+    end
+    if opts.movable ~= false then
+        f:SetMovable(true)
+        f:RegisterForDrag("LeftButton")
+        local dragging
+        f:SetScript("OnDragStart", function() dragging = true; f:StartMoving() end)
+        local function finish()
+            if not dragging then return end
+            dragging = nil
+            f:StopMovingOrSizing()
+            if opts.onMove then opts.onMove(f) end
+        end
+        f:SetScript("OnDragStop", finish)
+        f:HookScript("OnHide", finish)
+    end
+
+    local border
+    if tabbed then
+        border = self:AttachGameFrame(f, opts.opacity)
+        f.NineSlice, f.bg = border, border.bg
+    elseif thin then
+        -- The tooltip and toast renderer owns both the edge and the clipped fill.
+        border = private.BazSkin.CreateBorder(f, { scale = opts.borderScale, fillAlpha = opts.opacity })
+        f.bazBorder = border
+    else
+        border = CreateFrame("Frame", nil, f)
+        border:SetAllPoints(f)
+        border.layoutTextureLayer = "BORDER"
+        f.bazBagLayout = titled and not not opts.icon
+        if f.bazBagLayout then border:SetFrameLevel(f:GetFrameLevel() + 4) end
+        NineSliceUtil.ApplyLayoutByName(border, f.bazBagLayout and "HeldBagLayout"
+            or titled and "ButtonFrameTemplateNoPortrait" or "SimplePanelTemplate")
+        f.NineSlice = border
+        f.bg = f:CreateTexture(nil, "BACKGROUND", nil, -8)
+        f.bg:SetColorTexture(.07, .07, .08, 1)
+        f.bg:SetPoint("TOPLEFT", titled and not f.bazBagLayout and 7 or 2, titled and -18 or -2)
+        f.bg:SetPoint("BOTTOMRIGHT", -3, 3)
+        f.bg:SetAlpha(opts.opacity or 1)
+    end
+    if titled and not tabbed then
+        local text = border:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        text:SetPoint("TOP", 0, thin and -10 or -5)
+        text:SetPoint("LEFT", 60, 0)
+        text:SetPoint("RIGHT", -60, 0)
+        text:SetJustifyH("CENTER")
+        text:SetWordWrap(false)
+        text:SetText(opts.title or self.title or ROOT_KEY)
+        f.TitleText = text
+        function f:SetTitle(value) self.TitleText:SetText(value) end
+    end
+    f.content = CreateFrame("Frame", nil, f)
+    f.content:SetPoint("TOPLEFT", 12, (titled or tabbed) and -32 or -10)
+    local footer = opts.footerHeight or 0
+    if footer > 0 then
+        f.divider = self:CreateWindowDivider(border, border.TopEdge)
+        f.divider:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 10, footer)
+        f.divider:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -2, footer)
+        f.footer = CreateFrame("Frame", nil, f)
+        f.footer:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 10, footer)
+        f.footer:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -10, 5)
+        footer = footer + f.divider:GetHeight()
+    end
+    f.content:SetPoint("BOTTOMRIGHT", -12, 10 + footer)
+    local host = self
+    function f:SetWindowIcon(asset)
+        if titled and not thin and not tabbed and self.bazBagLayout ~= (not not asset) then
+            self.bazBagLayout = not not asset
+            border:SetFrameLevel(self:GetFrameLevel() + (asset and 4 or 1))
+            NineSliceUtil.ApplyLayoutByName(border, asset and "HeldBagLayout" or "ButtonFrameTemplateNoPortrait")
+            self.bg:SetPoint("TOPLEFT", asset and 2 or 7, -18)
+            self.bazLeftInset = asset and 0 or 5
+            if self.bazSideTabs then self.bazSideTabs:Layout() end
+        end
+        local button = host:AttachWindowIcon(self, asset, opts.portraitActions)
+        if self.tabBar then self:LayoutTabs() end
+        return button
+    end
+    function f:SetCloseShown(show)
+        if show and not self.bazClose then
+            self.bazClose = host:AttachWindowClose(self, opts.onClose)
+        end
+        if self.bazClose then self.bazClose:SetShown(show) end
+        if self.tabBar then self:LayoutTabs() end
+        if self.bazHelp then
+            self.bazHelp:ClearAllPoints()
+            self.bazHelp:SetPoint("TOPRIGHT", self, "TOPRIGHT", show and -29 or -4, 2)
+        end
+    end
+    if opts.help then
+        f.bazHelp = self:CreateQuickHelp(f, opts.help)
+        f.bazHelp:SetFrameLevel(f:GetFrameLevel() + 5)
+    end
+    f.bazLeftInset = (tabbed or (titled and not thin and not f.bazBagLayout)) and 5 or 0
+    f:SetWindowIcon(opts.icon)
+    f:SetCloseShown(opts.close == true or (opts.close == nil and titled))
+    if tabbed then WindowTabs(host, f, opts) end
+    if opts.sideTabs then host:AttachWindowSideTabs(f, opts.sideTabs, opts.onSideTabChanged) end
+    return f
+end
+
+-- The shared error viewer can load before the first settings host.
+if private and private.BazShared and not private.BazShared.windowHost then
+    private.BazShared.windowHost = host
+end
+
 -- Open the Settings panel on a module, or on one page of a module.
 function BazUI:OpenOptionsPanel(key)
     key = key or ROOT_KEY
@@ -5062,11 +5640,10 @@ function BazUI:ShowSettingsFallback(key)
     local entry = optionsTables[key]
     local moduleKey = entry and entry.parent or key or ROOT_KEY
     if not self.settingsWindow then
-        local window = CreateFrame("Frame", options.addonName .. "Options", UIParent, "BasicFrameTemplateWithInset")
-        window:SetSize(740, 600)
-        window:SetPoint("CENTER")
-        window:SetFrameStrata("DIALOG")
-        window.TitleText:SetText(options.title or ROOT_KEY)
+        local window = self:CreateWindow({
+            name = options.addonName .. "Options", title = options.title or ROOT_KEY,
+            width = 740, height = 600, strata = "DIALOG",
+        })
         local manual = self.Skin.Theme.CreateButton(window, { text = "User Manual", width = 130, height = 24 })
         manual:SetPoint("BOTTOMRIGHT", -16, 12)
         manual:SetScript("OnClick", function()
@@ -5074,7 +5651,6 @@ function BazUI:ShowSettingsFallback(key)
         end)
         window.manual = manual
         self.settingsWindow = window
-        UISpecialFrames[#UISpecialFrames + 1] = options.addonName .. "Options"
     end
     local window = self.settingsWindow
     if window.canvas then window.canvas:Hide() end

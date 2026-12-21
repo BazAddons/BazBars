@@ -22,7 +22,7 @@
 --     newer copy's method is the one that runs.
 ---------------------------------------------------------------------------
 local addonName, private = ...
-local VERSION = 11
+local VERSION = 12
 
 local lib = _G.BazLibShared
 if lib and (lib.version or 0) >= VERSION then
@@ -641,19 +641,27 @@ end
 -- select from, and buttons to step through reports, copy them all or clear.
 local function Window()
     if S.window then return S.window end
-    local frame = CreateFrame("Frame", "BazErrorsFrame", UIParent, "ButtonFrameTemplate")
-    if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(frame) end
-    frame:SetSize(900, 540)
-    frame:SetPoint("CENTER")
-    frame:SetFrameStrata("DIALOG")
-    frame:SetToplevel(true)
-    frame:EnableMouse(true)
-    frame:SetMovable(true)
-    frame:RegisterForDrag("LeftButton")
-    frame:SetScript("OnDragStart", frame.StartMoving)
-    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-    if frame.SetTitle then frame:SetTitle("Baz error reports") end
-    table.insert(UISpecialFrames, "BazErrorsFrame")
+    local host = lib.windowHost
+    local frame
+    if host then
+        frame = host:CreateWindow({ name = "BazErrorsFrame", title = "Baz error reports",
+            width = 900, height = 540, strata = "DIALOG" })
+    else
+        -- Keep reporting available even when settings initialization failed.
+        frame = CreateFrame("Frame", "BazErrorsFrame", UIParent, "ButtonFrameTemplate")
+        if ButtonFrameTemplate_HidePortrait then ButtonFrameTemplate_HidePortrait(frame) end
+        frame:SetSize(900, 540)
+        frame:SetPoint("CENTER")
+        frame:SetFrameStrata("DIALOG")
+        frame:SetToplevel(true)
+        frame:EnableMouse(true)
+        frame:SetMovable(true)
+        frame:RegisterForDrag("LeftButton")
+        frame:SetScript("OnDragStart", frame.StartMoving)
+        frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+        if frame.SetTitle then frame:SetTitle("Baz error reports") end
+        table.insert(UISpecialFrames, "BazErrorsFrame")
+    end
 
     frame.hint = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.hint:SetPoint("TOPLEFT", 16, -32)
@@ -669,7 +677,7 @@ local function Window()
     box:SetWidth(840)
     box:SetScript("OnEscapePressed", function() frame:Hide() end)
     -- Read-only: typing puts the report back as it was.
-    box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(frame.content or "") end end)
+    box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(frame.reportText or "") end end)
     scroll:SetScrollChild(box)
     frame.scroll, frame.box = scroll, box
 
@@ -706,7 +714,9 @@ function Errors:Show(selection)
         content = table.concat(reports, "\n\n------------------------------\n\n")
     else content = self:Format(list[position]) end
     local frame = Window()
-    frame.content = content
+    frame.reportText = content
+    -- A viewer already open during a shared library upgrade reads content.
+    if not frame.bazClose then frame.content = content end
     frame.position = position
     frame.box:SetText(content)
     frame.box:SetCursorPosition(0)

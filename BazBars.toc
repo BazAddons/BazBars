@@ -16,6 +16,7 @@
 Bootstrap.lua
 Core\Core.lua
 Libs\BazShared.lua
+Libs\BazSkin.lua
 Core\DevErrors.lua
 Core\Events.lua
 Core\Profiles.lua
