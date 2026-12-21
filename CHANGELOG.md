@@ -1,3 +1,7 @@
+# 078 - Window shortcuts
+
+- Open settings from the portrait shortcut in the updated BazLib windows.
+
 # 077 - Aura layout and minimap fixes
 
 - Buff and debuff rows now wrap in the configured direction, including rows that grow up from an action bar.
