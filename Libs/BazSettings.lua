@@ -5141,6 +5141,61 @@ function BazUI:AttachWindowIcon(parent, asset, actions)
     return holder.portraitButton
 end
 
+-- The target owns resize bounds. A separate parent can hide the grip in fullscreen.
+function BazUI:CreateWindowResizeGrip(target, opts)
+    opts = opts or {}
+    local parent = opts.parent or target
+    local grip = CreateFrame("Frame", nil, parent)
+    grip:SetSize(28, 28)
+    grip:SetFrameLevel((opts.above or parent):GetFrameLevel() + 4)
+    grip:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -5, 5)
+    grip:EnableMouse(true)
+    for i = 1, 3 do
+        for j = 0, 1 do
+            local bar = grip:CreateTexture(nil, "ARTWORK", nil, j)
+            bar:SetSize(7 * i, 2)
+            bar:SetPoint("CENTER", grip, "BOTTOMRIGHT", -3 - 3 * i, 3 + 3 * i + j)
+            bar:SetRotation(math.pi / 4)
+            if j == 0 then bar:SetColorTexture(.09, .05, .02, 1)
+            else bar:SetColorTexture(1, .81, .47, 1) end
+        end
+    end
+    local sizing = false
+    function grip:FinishSizing()
+        if not sizing then return end
+        sizing = false
+        target:StopMovingOrSizing()
+        if opts.onFinish then opts.onFinish(target) end
+    end
+    grip:SetAlpha(.8)
+    grip:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" or sizing or (opts.canStart and not opts.canStart(target)) then return end
+        sizing = true
+        if opts.onStart then opts.onStart(target) end
+        GameTooltip:Hide()
+        target:StartSizing("BOTTOMRIGHT")
+    end)
+    grip:SetScript("OnMouseUp", function(self, button)
+        if button == "LeftButton" then self:FinishSizing() end
+    end)
+    grip:SetScript("OnEnter", function(self)
+        self:SetAlpha(1)
+        if sizing then return end
+        local tip = opts.tooltip
+        if type(tip) == "function" then tip = tip(target) end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(tip or "Drag to resize")
+        GameTooltip:Show()
+    end)
+    local function leave(self)
+        self:SetAlpha(.8)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end
+    grip:SetScript("OnLeave", leave)
+    grip:SetScript("OnHide", function(self) self:FinishSizing(); leave(self) end)
+    return grip
+end
+
 function BazUI:AttachWindowClose(parent, callback)
     local close = parent.bazClose or (type(parent.CloseButton) == "table" and parent.CloseButton)
         or (type(parent.ClosePanelButton) == "table" and parent.ClosePanelButton)
@@ -5438,8 +5493,11 @@ function BazUI:CreateWindow(opts)
     f:Hide()
     f:SetSize(opts.width or 420, opts.height or 300)
     f:SetPoint("CENTER", parent, "CENTER")
-    f:SetFrameStrata(opts.strata or "MEDIUM")
-    f:SetToplevel(true)
+    -- WoW raises the top-level ancestor of a clicked control, but only
+    -- within its own strata. Keep standalone windows alongside BazMap.
+    local standalone = parent == UIParent
+    f:SetFrameStrata(opts.strata or (standalone and "DIALOG" or parent:GetFrameStrata()))
+    f:SetToplevel(standalone)
     f:SetClampedToScreen(true)
     f:EnableMouse(true)
     if opts.name and opts.escape ~= false then

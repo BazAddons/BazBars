@@ -1,3 +1,7 @@
+# 079 - Window controls
+
+- Drag supported WoW windows by the title bar and click a window to bring it forward. BazLib also gives the Game Menu a matching title bar.
+
 # 078 - Window shortcuts
 
 - Open settings from the portrait shortcut in the updated BazLib windows.

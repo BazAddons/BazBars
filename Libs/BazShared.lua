@@ -22,7 +22,7 @@
 --     newer copy's method is the one that runs.
 ---------------------------------------------------------------------------
 local addonName, private = ...
-local VERSION = 12
+local VERSION = 13
 
 local lib = _G.BazLibShared
 if lib and (lib.version or 0) >= VERSION then
@@ -874,4 +874,152 @@ function Errors:Register(addonName, info)
     if not S.addons[addonName] then S.order[#S.order + 1] = addonName end
     S.addons[addonName] = info or {}
     Start()
+end
+
+---------------------------------------------------------------------------
+-- Native panels. Only the empty middle of a title bar accepts drags.
+-- Leave Blizzard in charge of opening, closing and laying out its panels.
+---------------------------------------------------------------------------
+do
+    local names = {
+        "CharacterFrame", "ProfessionsBookFrame", "ProfessionsFrame",
+        "PlayerSpellsFrame", "SpellBookFrame", "PlayerTalentFrame",
+        "WorldMapFrame", "CommunitiesFrame", "LFGParentFrame", "PVEFrame",
+        "CollectionsJournal",
+        "FriendsFrame", "InspectFrame", "MerchantFrame", "MailFrame",
+        "BankFrame", "AuctionHouseFrame", "TradeFrame", "QuestFrame", "GossipFrame",
+    }
+    local panels = lib.state.panels or { handles = {} }
+    lib.state.panels = panels
+
+    local function available(f)
+        return type(f) == "table" and f.GetParent and not (f.IsForbidden and f:IsForbidden())
+            and f:GetParent() == UIParent and not (InCombatLockdown and InCombatLockdown())
+    end
+
+    local function movable(f)
+        return available(f) and not (f == WorldMapFrame and f.IsMaximized and f:IsMaximized())
+    end
+
+    function lib:StopPanelDrag()
+        local f = panels.moving
+        if not f or not available(f) then return end
+        panels.moving = nil
+        f:StopMovingOrSizing()
+        f:SetUserPlaced(panels.wasPlaced)
+        local point, relative, anchor, x, y = f:GetPoint()
+        if point and (not relative or relative == UIParent) then
+            panels.handles[f].position = { point, UIParent, anchor, x, y }
+        end
+    end
+
+    function lib:StartPanelDrag(f)
+        if panels.moving or not movable(f) then return end
+        f:SetMovable(true)
+        f:SetClampedToScreen(true)
+        panels.wasPlaced = not not f:IsUserPlaced()
+        f:Raise()
+        f:StartMoving()
+        panels.moving = f
+    end
+
+    local function stack(f)
+        local strata = f:GetFrameStrata()
+        if strata == "MEDIUM" or strata == "HIGH" or strata == "LOW" then
+            f:SetFrameStrata("DIALOG")
+        elseif strata ~= "DIALOG" then
+            return false
+        end
+        -- The stock map explicitly sets these two children to HIGH.
+        if f == WorldMapFrame then
+            local function align(child)
+                if type(child) == "table" and not child:IsForbidden() and child:GetParent() == f
+                    and child:GetFrameStrata() == "HIGH" then
+                    child:SetFrameStrata("DIALOG")
+                end
+            end
+            align(f.BorderFrame)
+            align(QuestMapFrame)
+        end
+        f:SetToplevel(true)
+        return true
+    end
+
+    function lib:PanelShown(f)
+        if not available(f) then return end
+        -- WorldMapMixin can reset the layer each time the map opens.
+        if f == WorldMapFrame and not stack(f) then return end
+        f:Raise()
+        local handle = panels.handles[f]
+        if handle.position then
+            -- The panel manager places the window after OnShow.
+            C_Timer.After(0, function()
+                if movable(f) and f:IsShown() and panels.moving ~= f then
+                    f:ClearAllPoints()
+                    f:SetPoint(unpack(handle.position))
+                end
+            end)
+        end
+    end
+
+    local function attach(f)
+        if not available(f) or panels.handles[f] then return end
+        if not stack(f) then return end
+        local handle = CreateFrame("Frame", nil, f)
+        panels.handles[f] = handle
+        handle.ignoreInLayout = true
+        handle:SetPoint("TOPLEFT", f, "TOPLEFT", 62, -2)
+        handle:SetPoint("TOPRIGHT", f, "TOPRIGHT", -62, -2)
+        handle:SetHeight(20)
+        handle:SetFrameLevel(f:GetFrameLevel() + 10)
+        handle:EnableMouse(true)
+        handle:RegisterForDrag("LeftButton")
+        handle:SetScript("OnDragStart", function() lib:StartPanelDrag(f) end)
+        local function finish()
+            if panels.moving == f then lib:StopPanelDrag() end
+        end
+        handle:SetScript("OnDragStop", finish)
+        handle:SetScript("OnHide", finish)
+        f:HookScript("OnShow", function() lib:PanelShown(f) end)
+    end
+
+    local function skinMenu()
+        local menu, host = GameMenuFrame, lib.windowHost
+        if panels.skin or not host or not available(menu)
+            or type(menu.Border) ~= "table" or type(menu.Header) ~= "table" then return end
+        -- A non-interactive backdrop for the existing vertical button layout.
+        local skin = host:CreateWindow({ parent = menu, title = MAINMENU_BUTTON or "Game Menu",
+            titleBar = true, close = false, movable = false, escape = false })
+        skin.ignoreInLayout = true
+        skin:EnableMouse(false)
+        skin:SetClampedToScreen(false)
+        skin:ClearAllPoints()
+        skin:SetAllPoints(menu)
+        skin:SetFrameLevel(menu:GetFrameLevel())
+        skin:Show()
+        menu.Header:Hide()
+        menu.Border:Hide()
+        panels.skin = skin
+    end
+
+    function lib:RefreshPanels()
+        if InCombatLockdown and InCombatLockdown() then return end
+        for _, name in ipairs(names) do attach(_G[name]) end
+        skinMenu()
+    end
+
+    if not panels.events then
+        local events = CreateFrame("Frame")
+        panels.events = events
+        events:RegisterEvent("PLAYER_LOGIN")
+        events:RegisterEvent("ADDON_LOADED")
+        events:RegisterEvent("PLAYER_REGEN_ENABLED")
+        events:SetScript("OnEvent", function(_, event)
+            if event == "PLAYER_REGEN_ENABLED" then lib:StopPanelDrag() end
+            if event ~= "ADDON_LOADED" or (IsLoggedIn and IsLoggedIn()) then
+                lib:RefreshPanels()
+            end
+        end)
+    end
+    if IsLoggedIn and IsLoggedIn() then lib:RefreshPanels() end
 end
