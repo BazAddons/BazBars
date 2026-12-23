@@ -16,7 +16,7 @@
 --   local edge = border:SetLook(scale, fillAlpha)  -- redraw; returns the
 --                                           -- border's width at that scale
 --   Skin.FontFile()                       -- the Doris font, if it loads
---   Skin.STATUSBAR                        -- the fill every bar uses
+--   Skin.ApplyBarTexture(statusBar)       -- tint with SetStatusBarColor
 --   local shape = Skin.CreateRounded(frame, 8)  -- a solid rounded box
 --   shape:SetColor(r, g, b, a)
 ---------------------------------------------------------------------------
@@ -52,8 +52,20 @@ Skin.colors = {
     danger    = { 0.85, 0.30, 0.30, 1.00 },
 }
 
--- The fill every status bar in the suite is drawn with.
-Skin.STATUSBAR = "Interface\\TargetingFrame\\UI-StatusBar"
+-- Desaturate the client's colored fill before applying the addon's tint.
+local healthAtlas = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health"
+local getAtlas = C_Texture and C_Texture.GetAtlasInfo
+if getAtlas and getAtlas(healthAtlas .. "-c60") then
+    healthAtlas = healthAtlas .. "-c60"
+elseif not getAtlas or not getAtlas(healthAtlas) then
+    healthAtlas = nil
+end
+Skin.STATUSBAR = healthAtlas or "Interface\\TargetingFrame\\UI-StatusBar"
+
+function Skin.ApplyBarTexture(bar)
+    bar:SetStatusBarTexture(Skin.STATUSBAR)
+    if healthAtlas then bar:SetStatusBarDesaturated(true) end
+end
 
 ---------------------------------------------------------------------------
 -- The border
@@ -275,4 +287,78 @@ function Skin.FontFile()
         fontLoads = probe:SetFont(Skin.FONT, 12, "") and true or false
     end
     return fontLoads and Skin.FONT or nil
+end
+
+-- Fractions use 0..1. Extra progress (such as rested XP) follows the main fill.
+function Skin.CreateProgressBar(parent,width,opts)
+    opts = opts or {}
+    local thin = opts.thin
+    local height = opts.height or (thin and 12 or 30)
+    local inset = thin and 3 or 5
+    assert(width>2*inset and height>2*inset,"Progress bar too small")
+    local track = width - 2 * inset
+    local bar = CreateFrame("Frame", nil, parent)
+    bar:SetSize(width, height)
+
+    bar.border = Skin.CreateBorder(bar, {
+        chamfer = 5, scale = thin and .55 or 1, fill = {.035,.02,.055}, fillAlpha = 1,
+    })
+    local function Segment(r,g,b)
+        local tex = bar:CreateTexture(nil,"BORDER")
+        if healthAtlas then
+            tex:SetAtlas(healthAtlas)
+            tex:SetDesaturated(true)
+        else
+            tex:SetTexture(Skin.STATUSBAR)
+        end
+        tex:SetVertexColor(r,g,b)
+        tex:SetHeight(height-2*inset)
+        return tex
+    end
+    local trackArt = Segment(.14,.095,.19)
+    trackArt:SetPoint("CENTER")
+    trackArt:SetWidth(track)
+    local rested = Segment(.18,.39,.68)
+    local earned = Segment(.66,.24,1)
+    earned:SetPoint("LEFT",inset,0)
+    for i = 1,thin and 0 or 9 do
+        local tick = bar:CreateTexture(nil,"ARTWORK")
+        tick:SetColorTexture(.02,.01,.04,.52)
+        tick:SetSize(1,5)
+        tick:SetPoint("BOTTOM",bar,"BOTTOMLEFT",inset + i * track / 10,inset)
+    end
+    local spark = bar:CreateTexture(nil,"ARTWORK")
+    spark:SetColorTexture(.92,.75,1,.85)
+    spark:SetSize(1,height-2*inset)
+    spark:SetPoint("RIGHT",earned,"RIGHT")
+    local value
+    if not thin then
+        value = opts.fontFactory and opts.fontFactory(bar,"OVERLAY","GameFontHighlight")
+            or bar:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+        value:SetPoint("CENTER")
+        value:SetWidth(track)
+        value:SetWordWrap(false)
+        value:SetShadowColor(0,0,0,1)
+        value:SetShadowOffset(1,-1)
+    end
+    function bar:SetProgress(fraction,caption,extra,color)
+        if thin then
+            track = math.max(1,self:GetWidth()-2*inset)
+            trackArt:SetWidth(track)
+        end
+        fraction = math.max(0,math.min(1,fraction))
+        extra = math.max(0,math.min(1-fraction,extra or 0))
+        if color then earned:SetVertexColor(color.r,color.g,color.b) else earned:SetVertexColor(.66,.24,1) end
+        earned:SetWidth(math.max(.01,track*fraction))
+        earned:SetShown(fraction > 0)
+        spark:SetShown(fraction > 0 and fraction < 1)
+        rested:ClearAllPoints()
+        rested:SetPoint("LEFT",bar,"LEFT",inset+track*fraction,0)
+        rested:SetWidth(math.max(.01,track*extra))
+        rested:SetShown(extra > 0)
+        if value then value:SetText(caption or "") end
+    end
+    bar.earned,bar.rested,bar.value = earned,rested,value
+    bar:SetProgress(0,"")
+    return bar
 end

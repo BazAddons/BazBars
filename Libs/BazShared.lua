@@ -22,7 +22,7 @@
 --     newer copy's method is the one that runs.
 ---------------------------------------------------------------------------
 local addonName, private = ...
-local VERSION = 13
+local VERSION = 15
 
 local lib = _G.BazLibShared
 if lib and (lib.version or 0) >= VERSION then
@@ -882,7 +882,7 @@ end
 ---------------------------------------------------------------------------
 do
     local names = {
-        "CharacterFrame", "ProfessionsBookFrame", "ProfessionsFrame",
+        "SettingsPanel", "CharacterFrame", "ProfessionsBookFrame", "ProfessionsFrame",
         "PlayerSpellsFrame", "SpellBookFrame", "PlayerTalentFrame",
         "WorldMapFrame", "CommunitiesFrame", "LFGParentFrame", "PVEFrame",
         "CollectionsJournal",
@@ -893,8 +893,11 @@ do
     lib.state.panels = panels
 
     local function available(f)
-        return type(f) == "table" and f.GetParent and not (f.IsForbidden and f:IsForbidden())
-            and f:GetParent() == UIParent and not (InCombatLockdown and InCombatLockdown())
+        if type(f) ~= "table" or not f.GetParent or (f.IsForbidden and f:IsForbidden())
+            or (InCombatLockdown and InCombatLockdown()) then return false end
+        local parent = f:GetParent()
+        -- SettingsPanel is a top-level XML frame with no explicit parent.
+        return parent == UIParent or (f == SettingsPanel and parent == nil)
     end
 
     local function movable(f)
@@ -980,7 +983,13 @@ do
         end
         handle:SetScript("OnDragStop", finish)
         handle:SetScript("OnHide", finish)
-        f:HookScript("OnShow", function() lib:PanelShown(f) end)
+        local function shown() lib:PanelShown(f) end
+        if f == CharacterFrame then
+            -- Keep the native health and power text handlers untouched.
+            handle:SetScript("OnShow", shown)
+        else
+            f:HookScript("OnShow", shown)
+        end
     end
 
     local function skinMenu()
