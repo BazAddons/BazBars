@@ -730,12 +730,26 @@ end
 -- measurements, so they are worked out once here.
 ---------------------------------------------------------------------------
 
+-- Slim the stock frame without changing the theme used by buttons and windows.
+local function BarLayers()
+    local layers = Theme.GetBorder()
+    if #layers == 3 and layers[1].thickness == 1 and layers[2].thickness == 1
+        and layers[2].accent and layers[3].thickness == 2 then
+        return {
+            { thickness = .5, color = layers[1].color },
+            layers[2],
+            { thickness = .5, color = layers[3].color },
+        }
+    end
+    return layers
+end
+
 -- The bands, and how far in they push the fill. Called again whenever
 -- the border changes, so a bar answers a new skin without a reload.
 function BarMixin:RefreshChrome()
     if not self._screen then return end
 
-    local layers = Theme.GetBorder()
+    local layers = BarLayers()
     self._bands = self._bands or {}
     local accent = Theme.AccentBand(layers)
 
@@ -900,7 +914,7 @@ function BazBars.CreateStatusBar(name, parent, opts)
     bar._textMode = opts.textMode or "always"
     bar._screen = screen
     bar._rimColor, bar._trackColor = opts.rimColor, opts.trackColor
-    bar._inset = screen and Theme.BorderThickness() or 1
+    bar._inset = screen and Theme.BorderThickness(1, BarLayers()) or 1
 
     if not screen and Theme and Theme.ApplyFlatPanel then
         Theme.ApplyFlatPanel(bar, opts.trackColor or { 0.02, 0.02, 0.02, 0.85 },

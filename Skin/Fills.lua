@@ -35,6 +35,7 @@
 --     }
 ---------------------------------------------------------------------------
 
+local _, private = ...
 local Skin = BazBars.Skin
 
 local WHITE = "Interface\\Buttons\\WHITE8x8"
@@ -155,7 +156,9 @@ Skin.RegisterFill({ id = "hudparty", name = "HUD Party",
 -- A rectangular fill leaves the spacing around a bar to Theme.border.
 -- The HUD artwork has its own empty edges, which expose the dark track
 -- as a thick inner border. Keep that artwork available as a choice.
-Skin.DEFAULT_FILL = "flat"
+Skin.RegisterFill({ id = "bazfill", name = "Baz Scuffed", texture = private.BazSkin.STATUSBAR_SCUFFED, sheen = false })
+Skin.RegisterFill({ id = "bazpolished", name = "Baz Polished", texture = private.BazSkin.STATUSBAR_POLISHED, sheen = false })
+Skin.DEFAULT_FILL = "bazpolished"
 
 ---------------------------------------------------------------------------
 -- Whatever else is installed
