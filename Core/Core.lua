@@ -422,7 +422,7 @@ end
 -- Lets any addon contribute entries to a context menu owned by another
 -- addon. The owning addon keeps owning the trigger and the anchor (e.g.
 -- BazBags catches shift+right-click on its bag slots) and asks BazBars
--- to build the menu via OpenContextMenu(scope, anchor, context). BazBars
+-- to build the menu via OpenScopedMenu(scope, anchor, context). BazBars
 -- fans out to every section registered against that scope, calls each
 -- section's getItems(context) at menu-open time, and assembles a single
 -- MenuUtil context menu with one section per addon.
@@ -490,8 +490,7 @@ end
 --                            above all sections. BazBags uses this for
 --                            the item link of the clicked slot, so the
 --                            menu identifies its target up top.
-function BazBars:OpenContextMenu(scope, anchor, context, options)
-    if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+function BazBars:OpenScopedMenu(scope, anchor, context, options)
     options = options or {}
 
     local sections = self._ctxSections[scope]
@@ -540,7 +539,7 @@ function BazBars:OpenContextMenu(scope, anchor, context, options)
         end
     end
 
-    local menu = MenuUtil.CreateContextMenu(anchor, function(_, root)
+    local _, menu = self:OpenContextMenu(anchor, function(_, root)
         if options.title then
             root:CreateTitle(options.title)
         end

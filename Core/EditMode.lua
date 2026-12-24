@@ -2077,7 +2077,7 @@ function BazBars:OpenEditModeCreateMenu(anchor)
         BazBars:Print("Create things after combat ends.")
         return
     end
-    BazBars:OpenContextMenu("editmode-create", anchor, {}, { title = "Create" })
+    BazBars:OpenScopedMenu("editmode-create", anchor, {}, { title = "Create" })
 end
 
 ---------------------------------------------------------------------------

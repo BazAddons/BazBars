@@ -24,3 +24,14 @@ test = Path(__file__).with_name("keybinds.lua")
 load(test.read_text(encoding="utf-8"), "@" + test.name)(
     scripts["Modules/Bars/Bar.lua"], scripts["Modules/Bars/Keybinds.lua"]
 )
+
+# Exercise addon initialization independently of the module fixtures above.
+menus = LuaRuntime(unpack_returned_tuples=True)
+def menu_script(path):
+    return menus.compile(path.read_text(encoding="utf-8-sig"), name="@" + path.name)
+
+menu_script(Path(__file__).with_name("menus.lua"))(
+    *(menu_script(ROOT / name) for name in (
+        "Core/Core.lua", "Core/EditMode.lua", "Libs/BazSettings.lua", "SettingsLibrary.lua"
+    ))
+)

@@ -759,13 +759,13 @@ function Bars.OnButtonPostClick(self, button)
     -- that registers under the "bar-slot" scope (BazTooltipEditor's
     -- "Inspect this tooltip" being the first such consumer).
     if button == "RightButton" and IsShiftKeyDown() then
-        if BazBars.OpenContextMenu then
+        if BazBars.OpenScopedMenu then
             -- No title intentionally - the slot's icon is already
             -- visible right next to the menu, so a title would just
             -- echo what the user can see. Bag-stack menus need the
             -- item link as a title to disambiguate stack vs single,
             -- but bar slots don't have that ambiguity.
-            BazBars:OpenContextMenu("bar-slot", self, {
+            BazBars:OpenScopedMenu("bar-slot", self, {
                 button = self,
                 action = self.action,
             })
